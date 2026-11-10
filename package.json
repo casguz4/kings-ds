@@ -1,0 +1,11 @@
+{
+    "name": "kings-ds",
+    "private": true,
+    "type": "module",
+    "description": "Kings DS: one token source for Ghostty, Neovim and CSS.",
+    "engines": { "node": ">=20" },
+    "scripts": {
+        "check": "node scripts/check.mjs",
+        "preview": "node scripts/preview.mjs"
+    }
+}

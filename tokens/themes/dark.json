@@ -1,0 +1,302 @@
+{
+    "$description": "Kings DS dark theme. Semantic roles, ANSI slots and syntax roles; every value aliases the palette or another role.",
+    "bg-sunken": {
+        "$type": "color",
+        "$value": "{neutral.1000}",
+        "$description": "Wells: code blocks, sidebars, the terminal's own ground."
+    },
+    "bg": {
+        "$type": "color",
+        "$value": "{neutral.950}",
+        "$description": "Page and editor background."
+    },
+    "surface": {
+        "$type": "color",
+        "$value": "{neutral.900}",
+        "$description": "Cards, panels, inputs, menus."
+    },
+    "surface-raised": {
+        "$type": "color",
+        "$value": "{neutral.850}",
+        "$description": "Popovers, dialogs, menus over a surface."
+    },
+    "border": {
+        "$type": "color",
+        "$value": "{neutral.800}",
+        "$description": "Decorative hairlines and dividers. Never the only edge of a control."
+    },
+    "border-strong": {
+        "$type": "color",
+        "$value": "{neutral.500}",
+        "$description": "Control outlines; at least 3:1 on bg and surface."
+    },
+    "text": {
+        "$type": "color",
+        "$value": "{neutral.100}",
+        "$description": "Body text and headings."
+    },
+    "text-muted": {
+        "$type": "color",
+        "$value": "{neutral.300}",
+        "$description": "Secondary copy, labels, captions."
+    },
+    "text-subtle": {
+        "$type": "color",
+        "$value": "{neutral.400}",
+        "$description": "Editor and terminal only: comments, line numbers, ANSI bright black."
+    },
+    "text-disabled": {
+        "$type": "color",
+        "$value": "{neutral.600}",
+        "$description": "Disabled labels. Exempt from contrast minimums."
+    },
+    "primary": {
+        "$type": "color",
+        "$value": "{cobalt.500}",
+        "$description": "Brand cobalt as a fill: primary buttons, active nav, brand mark."
+    },
+    "primary-hover": {
+        "$type": "color",
+        "$value": "{cobalt.400}",
+        "$description": "Hover and pressed fill of primary."
+    },
+    "on-primary": {
+        "$type": "color",
+        "$value": "{neutral.1000}",
+        "$description": "Text and icons on primary fills."
+    },
+    "primary-text": {
+        "$type": "color",
+        "$value": "{cobalt.400}",
+        "$description": "Cobalt as text or icon on any ground."
+    },
+    "accent": {
+        "$type": "color",
+        "$value": "{orange.400}",
+        "$description": "Orange as a fill: the secondary accent."
+    },
+    "on-accent": {
+        "$type": "color",
+        "$value": "{neutral.1000}",
+        "$description": "Text and icons on accent fills."
+    },
+    "accent-text": {
+        "$type": "color",
+        "$value": "{orange.400}",
+        "$description": "Orange as text or icon on any ground."
+    },
+    "highlight": {
+        "$type": "color",
+        "$value": "{pink.400}",
+        "$description": "Pink as text or icon: UI accent for new or featured items."
+    },
+    "link": {
+        "$type": "color",
+        "$value": "{primary-text}",
+        "$description": "Inline links; always underlined."
+    },
+    "focus": {
+        "$type": "color",
+        "$value": "{cobalt.400}",
+        "$description": "Focus ring: 2px solid, 2px offset."
+    },
+    "selection": {
+        "$type": "color",
+        "$value": "{cobalt.500}",
+        "$extensions": {
+            "dev.kings.alpha": 0.32
+        },
+        "$description": "Text and list selection wash."
+    },
+    "success": {
+        "$type": "color",
+        "$value": "{green.400}",
+        "$description": "Success text and icons; always with a word or icon."
+    },
+    "warning": {
+        "$type": "color",
+        "$value": "{gold.400}",
+        "$description": "Warning text and icons; always with a word or icon."
+    },
+    "info": {
+        "$type": "color",
+        "$value": "{cyan.400}",
+        "$description": "Info text and icons; always with a word or icon."
+    },
+    "danger": {
+        "$type": "color",
+        "$value": "{red.400}",
+        "$description": "Error and destructive text and icons; always with a word or icon."
+    },
+    "success-tint": {
+        "$type": "color",
+        "$value": "{green.500}",
+        "$extensions": {
+            "dev.kings.alpha": 0.16
+        },
+        "$description": "Success callout and badge background."
+    },
+    "warning-tint": {
+        "$type": "color",
+        "$value": "{gold.500}",
+        "$extensions": {
+            "dev.kings.alpha": 0.16
+        },
+        "$description": "Warning callout and badge background."
+    },
+    "info-tint": {
+        "$type": "color",
+        "$value": "{cyan.500}",
+        "$extensions": {
+            "dev.kings.alpha": 0.16
+        },
+        "$description": "Info callout and badge background."
+    },
+    "danger-tint": {
+        "$type": "color",
+        "$value": "{red.500}",
+        "$extensions": {
+            "dev.kings.alpha": 0.16
+        },
+        "$description": "Error callout and badge background."
+    },
+    "ansi": {
+        "$type": "color",
+        "$description": "Terminal colours 0-15. 0-7 normal, 8-15 bright.",
+        "0": {
+            "$value": "{neutral.850}",
+            "$description": "black"
+        },
+        "1": {
+            "$value": "{red.400}",
+            "$description": "red"
+        },
+        "2": {
+            "$value": "{green.400}",
+            "$description": "green"
+        },
+        "3": {
+            "$value": "{gold.400}",
+            "$description": "yellow"
+        },
+        "4": {
+            "$value": "{cobalt.400}",
+            "$description": "blue"
+        },
+        "5": {
+            "$value": "{pink.400}",
+            "$description": "magenta"
+        },
+        "6": {
+            "$value": "{cyan.400}",
+            "$description": "cyan"
+        },
+        "7": {
+            "$value": "{neutral.200}",
+            "$description": "white"
+        },
+        "8": {
+            "$value": "{neutral.500}",
+            "$description": "bright black"
+        },
+        "9": {
+            "$value": "{red.300}",
+            "$description": "bright red"
+        },
+        "10": {
+            "$value": "{green.300}",
+            "$description": "bright green"
+        },
+        "11": {
+            "$value": "{gold.300}",
+            "$description": "bright yellow"
+        },
+        "12": {
+            "$value": "{cobalt.300}",
+            "$description": "bright blue"
+        },
+        "13": {
+            "$value": "{pink.300}",
+            "$description": "bright magenta"
+        },
+        "14": {
+            "$value": "{cyan.300}",
+            "$description": "bright cyan"
+        },
+        "15": {
+            "$value": "{neutral.50}",
+            "$description": "bright white"
+        }
+    },
+    "terminal": {
+        "$type": "color",
+        "$description": "Terminal chrome. Orange appears in the terminal only as the cursor.",
+        "background": {
+            "$value": "{bg}"
+        },
+        "foreground": {
+            "$value": "{text}"
+        },
+        "cursor": {
+            "$value": "{orange.400}"
+        },
+        "cursor-text": {
+            "$value": "{bg}"
+        },
+        "selection-background": {
+            "$value": "{cobalt.800}"
+        },
+        "selection-foreground": {
+            "$value": "{text}"
+        }
+    },
+    "syntax": {
+        "$type": "color",
+        "$description": "Code highlighting roles, shared by Neovim and any code block.",
+        "keyword": {
+            "$value": "{highlight}"
+        },
+        "function": {
+            "$value": "{primary-text}"
+        },
+        "type": {
+            "$value": "{info}"
+        },
+        "builtin": {
+            "$value": "{info}"
+        },
+        "string": {
+            "$value": "{success}"
+        },
+        "constant": {
+            "$value": "{accent-text}"
+        },
+        "number": {
+            "$value": "{accent-text}"
+        },
+        "comment": {
+            "$value": "{text-subtle}"
+        },
+        "operator": {
+            "$value": "{text-muted}"
+        },
+        "punctuation": {
+            "$value": "{text-muted}"
+        },
+        "variable": {
+            "$value": "{text}"
+        },
+        "parameter": {
+            "$value": "{text}"
+        },
+        "property": {
+            "$value": "{text}"
+        },
+        "tag": {
+            "$value": "{highlight}"
+        },
+        "attribute": {
+            "$value": "{accent-text}"
+        }
+    }
+}

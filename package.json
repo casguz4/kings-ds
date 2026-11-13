@@ -3,9 +3,17 @@
     "private": true,
     "type": "module",
     "description": "Kings DS: one token source for Ghostty, Neovim and CSS.",
-    "engines": { "node": ">=20" },
+    "engines": {
+        "node": ">=20"
+    },
     "scripts": {
-        "check": "node scripts/check.mjs",
-        "preview": "node scripts/preview.mjs"
+        "check": "tsx scripts/check.ts",
+        "preview": "tsx scripts/preview.ts",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@types/node": "^22.20.5",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2"
     }
 }

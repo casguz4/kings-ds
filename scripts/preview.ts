@@ -1,75 +1,123 @@
-// node scripts/preview.mjs — writes preview/index.html: ramps, both themes, a terminal, code and contrast results.
+// tsx scripts/preview.ts — writes preview/index.html: ramps, both themes, a terminal, code and contrast results.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadTheme, root, THEMES } from './lib/tokens.mjs';
-import { runChecks } from './lib/checks.mjs';
-import { hexToOklch } from './lib/color.mjs';
+import { runChecks, type CheckResult } from './lib/checks.ts';
+import { hexToOklch, type Hex } from './lib/color.ts';
+import { getToken, loadTheme, root, THEMES, type LoadedTheme, type ThemeName } from './lib/tokens.ts';
 
-const themes = Object.fromEntries(THEMES.map((t) => [t, loadTheme(t)]));
-const checks = Object.fromEntries(THEMES.map((t) => [t, runChecks(themes[t].tokens)]));
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const cssName = (n) => `--k-${n.replace(/\./g, '-')}`;
+/** A pixel sampled from the reference photo and the palette step it seeds. */
+interface BirdSample {
+    readonly part: string;
+    readonly photo: Hex;
+    readonly step: string;
+}
 
-const varsFor = (theme) => {
-    const { tokens, semanticNames } = themes[theme];
-    return semanticNames.map((n) => `${cssName(n)}: ${tokens[n].hex};`).join(' ');
+interface RoleGroup {
+    readonly title: string;
+    readonly names: readonly string[];
+}
+
+/** Syntax roles defined under `syntax.*` in each theme file. */
+type SyntaxRole =
+    | 'keyword'
+    | 'function'
+    | 'type'
+    | 'builtin'
+    | 'string'
+    | 'constant'
+    | 'number'
+    | 'comment'
+    | 'operator'
+    | 'punctuation'
+    | 'variable'
+    | 'parameter'
+    | 'property'
+    | 'tag'
+    | 'attribute';
+
+const themes: Record<ThemeName, LoadedTheme> = { dark: loadTheme('dark'), light: loadTheme('light') };
+const checks: Record<ThemeName, readonly CheckResult[]> = {
+    dark: runChecks(themes.dark.tokens),
+    light: runChecks(themes.light.tokens),
 };
 
-// Palette ramps (theme-independent; read from dark which holds the same palette).
+const esc = (s: string): string =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const cssName = (name: string): string => `--k-${name.replace(/\./g, '-')}`;
+const title = (theme: ThemeName): string => (theme === 'dark' ? 'Dark' : 'Light');
+
+const varsFor = (theme: ThemeName): string => {
+    const { tokens, semanticNames } = themes[theme];
+    return semanticNames.map((n) => `${cssName(n)}: ${getToken(tokens, n).hex};`).join(' ');
+};
+
+// Palette ramps (theme-independent; read from dark, which holds the same palette).
 const { tokens: pal, paletteNames } = themes.dark;
-const families = [...new Set(paletteNames.map((n) => n.split('.')[0]))];
-const ramps = families
-    .map((f) => {
-        const steps = paletteNames.filter((n) => n.startsWith(`${f}.`));
+const familyOf = (name: string): string => name.slice(0, name.indexOf('.'));
+const stepOf = (name: string): string => name.slice(name.indexOf('.') + 1);
+const families: readonly string[] = [...new Set(paletteNames.map(familyOf))];
+
+const ramps: string = families
+    .map((family) => {
+        const steps = paletteNames.filter((n) => familyOf(n) === family);
         const cells = steps
             .map((n) => {
-                const t = pal[n];
+                const t = getToken(pal, n);
                 const [L, C, H] = t.oklch;
-                const ink = L > 0.62 ? '#120d14' : '#fefcef';
-                return `<div class="chip" style="background:${t.hex};color:${ink}" title="${n} ${t.hex} oklch(${L} ${C.toFixed(3)} ${H})"><span>${n.split('.')[1]}</span><span class="hex">${t.hex.slice(1)}</span></div>`;
+                const ink: Hex = L > 0.62 ? '#120d14' : '#fefcef';
+                return `<div class="chip" style="background:${t.hex};color:${ink}" title="${n} ${t.hex} oklch(${L} ${C.toFixed(3)} ${H})"><span>${stepOf(n)}</span><span class="hex">${t.hex.slice(1)}</span></div>`;
             })
             .join('');
-        return `<div class="ramp"><div class="ramp-name">${f}</div><div class="chips" style="--n:${steps.length}">${cells}</div></div>`;
+        return `<div class="ramp"><div class="ramp-name">${family}</div><div class="chips" style="--n:${steps.length}">${cells}</div></div>`;
     })
     .join('\n');
 
 // Bird samples taken from the reference photo, shown beside the palette step they seed.
-const bird = [
-    ['Head', '#1942bf', 'cobalt.700'],
-    ['Breast', '#f09f32', 'orange.400'],
-    ['Flank', '#dc6479', 'pink.500'],
-    ['Throat', '#fdf8d5', 'neutral.50'],
-    ['Wing', '#7b6c7f', 'neutral.500'],
-    ['Bill', '#332b27', 'neutral.850'],
+const bird: readonly BirdSample[] = [
+    { part: 'Head', photo: '#1942bf', step: 'cobalt.700' },
+    { part: 'Breast', photo: '#f09f32', step: 'orange.400' },
+    { part: 'Flank', photo: '#dc6479', step: 'pink.500' },
+    { part: 'Throat', photo: '#fdf8d5', step: 'neutral.50' },
+    { part: 'Wing', photo: '#7b6c7f', step: 'neutral.500' },
+    { part: 'Bill', photo: '#332b27', step: 'neutral.850' },
 ];
-const birdRow = bird
-    .map(([part, hex, step]) => {
-        const [L, C, H] = hexToOklch(hex);
-        return `<figure class="bird"><div class="pair"><span style="background:${hex}" title="photo ${hex}"></span><span style="background:${pal[step].hex}" title="${step} ${pal[step].hex}"></span></div><figcaption><b>${part}</b><span>photo ${hex} · L ${L.toFixed(2)} H ${Math.round(H)}°</span><span>→ ${step}</span></figcaption></figure>`;
+const birdRow: string = bird
+    .map(({ part, photo, step }) => {
+        const [L, , H] = hexToOklch(photo);
+        const seeded = getToken(pal, step).hex;
+        return `<figure class="bird"><div class="pair"><span style="background:${photo}" title="photo ${photo}"></span><span style="background:${seeded}" title="${step} ${seeded}"></span></div><figcaption><b>${part}</b><span>photo ${photo} · L ${L.toFixed(2)} H ${Math.round(H)}°</span><span>→ ${step}</span></figcaption></figure>`;
     })
     .join('');
 
-const roleGroups = [
-    ['Grounds', ['bg-sunken', 'bg', 'surface', 'surface-raised', 'border', 'border-strong']],
-    ['Text', ['text', 'text-muted', 'text-subtle', 'text-disabled']],
-    ['Brand', ['primary', 'primary-hover', 'primary-text', 'accent', 'accent-text', 'highlight', 'focus']],
-    ['Status', ['success', 'warning', 'info', 'danger']],
+const roleGroups: readonly RoleGroup[] = [
+    { title: 'Grounds', names: ['bg-sunken', 'bg', 'surface', 'surface-raised', 'border', 'border-strong'] },
+    { title: 'Text', names: ['text', 'text-muted', 'text-subtle', 'text-disabled'] },
+    { title: 'Brand', names: ['primary', 'primary-hover', 'primary-text', 'accent', 'accent-text', 'highlight', 'focus'] },
+    { title: 'Status', names: ['success', 'warning', 'info', 'danger'] },
 ];
 
-const panel = (theme) => {
+/** One ANSI-coloured span in the terminal mock. */
+const a = (slot: number, text: string): string => `<span style="color:var(--k-ansi-${slot})">${text}</span>`;
+/** One syntax-coloured span in the code sample. */
+const s = (role: SyntaxRole, text: string): string => `<span style="color:var(--k-syntax-${role})">${esc(text)}</span>`;
+const prompt = '<span style="color:var(--k-terminal-foreground)">❯ </span>';
+
+const panel = (theme: ThemeName): string => {
     const { tokens } = themes[theme];
     const roles = roleGroups
-        .map(([g, names]) => `<div class="roles"><h4>${g}</h4>${names.map((n) => `<div class="role"><span class="sw" style="background:var(${cssName(n)})"></span><code>${n}</code><span class="hexv">${tokens[n].hex}</span></div>`).join('')}</div>`)
+        .map(
+            ({ title: group, names }) =>
+                `<div class="roles"><h4>${group}</h4>${names.map((n) => `<div class="role"><span class="sw" style="background:var(${cssName(n)})"></span><code>${n}</code><span class="hexv">${getToken(tokens, n).hex}</span></div>`).join('')}</div>`,
+        )
         .join('');
-    const ansi = Array.from({ length: 16 }, (_, i) => {
-        const n = `ansi.${i}`;
-        return `<div class="ansi" title="${esc(tokens[n].description)} ${tokens[n].hex}"><span style="background:var(${cssName(n)})"></span><small>${i}</small></div>`;
+    const ansi = Array.from({ length: 16 }, (_, i): string => {
+        const t = getToken(tokens, `ansi.${i}`);
+        return `<div class="ansi" title="${esc(t.description ?? '')} ${t.hex}"><span style="background:var(${cssName(`ansi.${i}`)})"></span><small>${i}</small></div>`;
     }).join('');
-    const a = (i, s) => `<span style="color:var(--k-ansi-${i})">${s}</span>`;
-    const s = (role, txt) => `<span style="color:var(--k-syntax-${role})">${esc(txt)}</span>`;
-    const pass = checks[theme].filter((r) => r.pass).length;
+    const results = checks[theme];
+    const pass = results.filter((r) => r.pass).length;
     return `<section class="panel" data-k="${theme}" aria-label="${theme} theme">
-  <header class="panel-head"><h3>${theme === 'dark' ? 'Dark' : 'Light'}</h3><span class="pill ok">${pass}/${checks[theme].length} contrast checks pass</span></header>
+  <header class="panel-head"><h3>${title(theme)}</h3><span class="pill ok">${pass}/${results.length} contrast checks pass</span></header>
   <div class="ui">
     <div class="buttons"><button class="btn primary" type="button">Primary</button><button class="btn accent" type="button">Accent</button><button class="btn outline" type="button">Outline</button><a href="#ramps" class="link">A link</a></div>
     <div class="callouts">
@@ -82,16 +130,16 @@ const panel = (theme) => {
   <div class="term" role="img" aria-label="Ghostty terminal sample">
     <div class="term-bar"><i></i><i></i><i></i><span>ghostty</span></div>
 <pre>${a(4, '~/kings-ds')} ${a(5, 'main')} ${a(8, '+2')}
-<span style="color:var(--k-terminal-foreground)">❯ </span>git status -s
+${prompt}git status -s
 ${a(2, ' M')} tokens/palette.json
 ${a(1, ' D')} tokens/old.json
 ${a(3, '??')} preview/
-<span style="color:var(--k-terminal-foreground)">❯ </span>ls
+${prompt}ls
 ${a(4, 'scripts')}  ${a(4, 'tokens')}  ${a(6, 'colors')}  README.md  ${a(2, 'build.sh')}
-<span style="color:var(--k-terminal-foreground)">❯ </span>npm run check
+${prompt}npm run check
 ${a(2, '✓')} dark  ${a(10, '74/74')}   ${a(2, '✓')} light ${a(10, '74/74')}
 ${a(9, 'error')} ${a(8, 'none')}  ${a(11, 'warn')} ${a(8, 'none')}  ${a(13, 'magenta')} ${a(14, 'cyan')} ${a(12, 'blue')}
-<span style="color:var(--k-terminal-foreground)">❯ </span><span class="sel">selected text</span> <span class="cursor">▌</span></pre>
+${prompt}<span class="sel">selected text</span> <span class="cursor">▌</span></pre>
   </div>
   <div class="ansi-grid">${ansi}</div>
   <div class="code" role="img" aria-label="Code sample">
@@ -107,11 +155,14 @@ ${s('tag', '<Swatch')} ${s('attribute', 'step')}${s('operator', '=')}${s('string
 </section>`;
 };
 
-const checkTable = (theme) => {
+const checkTable = (theme: ThemeName): string => {
     const rows = checks[theme]
-        .map((r) => `<tr class="${r.pass ? '' : 'bad'}"><td><span class="mini" style="background:${r.bgHex};color:${r.fgHex}">Aa</span></td><td><code>${r.fg}</code></td><td><code>${r.bg}</code></td><td class="num">${r.ratio.toFixed(2)}</td><td class="num">${r.min}</td><td>${r.pass ? 'pass' : '<b>fail</b>'}</td></tr>`)
+        .map(
+            (r) =>
+                `<tr class="${r.pass ? '' : 'bad'}"><td><span class="mini" style="background:${r.bgHex};color:${r.fgHex}">Aa</span></td><td><code>${r.fg}</code></td><td><code>${r.bg}</code></td><td class="num">${r.ratio.toFixed(2)}</td><td class="num">${r.min}</td><td>${r.pass ? 'pass' : '<b>fail</b>'}</td></tr>`,
+        )
         .join('');
-    return `<details class="checks"><summary>${theme === 'dark' ? 'Dark' : 'Light'}: every contrast check</summary><div class="scroll"><table><thead><tr><th></th><th>Foreground</th><th>Background</th><th>Ratio</th><th>Needs</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+    return `<details class="checks"><summary>${title(theme)}: every contrast check</summary><div class="scroll"><table><thead><tr><th></th><th>Foreground</th><th>Background</th><th>Ratio</th><th>Needs</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 };
 
 const html = `<title>Kings DS palette</title>
@@ -119,7 +170,7 @@ const html = `<title>Kings DS palette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Generated by scripts/preview.mjs from tokens/. Do not edit by hand.
+/* Generated by scripts/preview.ts from tokens/. Do not edit by hand.
    Layout: header and bird samples, the hue ramps, then the two themes side by side; each theme panel sets its own tokens. */
 :root { ${varsFor('light')} --sans: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${varsFor('dark')} color-scheme: dark; } }
@@ -203,7 +254,7 @@ tr.bad td { color: var(--k-danger); }
   <section id="ramps"><h2>Hue ramps</h2><div class="ramps">${ramps}</div></section>
   <section><h2>Themes</h2><div class="themes">${THEMES.map(panel).join('\n')}</div></section>
   <section><h2>Contrast</h2>${THEMES.map(checkTable).join('')}</section>
-  <p class="foot">Generated by <code>node scripts/preview.mjs</code>. Text needs 4.5:1, borders, focus rings and the cursor need 3:1.</p>
+  <p class="foot">Generated by <code>npm run preview</code>. Text needs 4.5:1, borders, focus rings and the cursor need 3:1.</p>
 </main>
 `;
 writeFileSync(resolve(root, 'preview/index.html'), html);

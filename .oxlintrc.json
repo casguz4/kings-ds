@@ -1,0 +1,26 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "error",
+        "perf": "warn"
+    },
+    "rules": {
+        "typescript/no-explicit-any": "error",
+        "typescript/consistent-type-imports": "error",
+        "vitest/valid-expect": [
+            "error",
+            {
+                "maxArgs": 2
+            }
+        ],
+        "import/no-unassigned-import": [
+            "error",
+            {
+                "allow": ["**/*.css"]
+            }
+        ]
+    },
+    "ignorePatterns": ["dist/", "src/generated/"]
+}

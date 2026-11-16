@@ -46,7 +46,7 @@ Tokens use the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.1
 
 ## Develop
 
-Node 20 or newer and pnpm.
+Node 22.18+, 24.11+ or 26+ (what tsdown and Vitest support) and pnpm.
 
 ```sh
 pnpm install

@@ -15,6 +15,7 @@
         "noUnusedParameters": true,
         "verbatimModuleSyntax": true,
         "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
         "noEmit": true,
         "skipLibCheck": true
     },

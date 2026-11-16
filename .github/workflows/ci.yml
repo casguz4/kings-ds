@@ -12,9 +12,9 @@ jobs:
     check:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
-            - uses: pnpm/action-setup@v4
-            - uses: actions/setup-node@v4
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
               with:
                   node-version: 22
                   cache: pnpm
@@ -22,7 +22,10 @@ jobs:
             - name: Build tokens and library
               run: pnpm build
             - name: Committed outputs are up to date
-              run: git diff --exit-code -- dist src/generated
+              # --intent-to-add makes new, uncommitted outputs show up in the diff too.
+              run: |
+                  git add --intent-to-add -- dist src/generated
+                  git diff --exit-code -- dist src/generated
             - name: Lint, format, typecheck and test
               run: pnpm check
             - name: Preview builds

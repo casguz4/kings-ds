@@ -1,12 +1,18 @@
 import { defineConfig } from '@terrazzo/cli';
 import css from '@terrazzo/plugin-css';
 import js from '@terrazzo/plugin-js';
+import palette from './tokens/palette.json' with { type: 'json' };
 
 /** `$extensions` key that sets a role's opacity (tints, the selection wash). */
 const ALPHA = 'dev.kings.alpha';
 
-/** Palette families. They are identical in every theme, so only the default theme emits them. */
-const PALETTE = ['cobalt', 'orange', 'pink', 'red', 'gold', 'green', 'cyan', 'neutral'].map((hue) => `${hue}.*`);
+/**
+ * Palette families, read from palette.json. They are identical in every theme
+ * (test/tokens.test.ts enforces it), so only the default theme emits them.
+ */
+const PALETTE = Object.keys(palette)
+    .filter((key) => !key.startsWith('$'))
+    .map((family) => `${family}.*`);
 
 const variableName = (id: string): string => `--kings-${id.replaceAll('.', '-')}`;
 const indent = (text: string, by: string): string => text.replaceAll('\n', `\n${by}`);
@@ -22,9 +28,20 @@ export default defineConfig({
             filename: 'css/kings.css',
             variableName: (token) => variableName(token.id),
             transform(token) {
-                const alpha = token.$extensions?.[ALPHA];
-                if (typeof alpha !== 'number' || token.aliasOf === undefined) return undefined;
-                return `color-mix(in oklab, var(${variableName(token.aliasOf)}) ${Math.round(alpha * 100)}%, transparent)`;
+                const alpha: unknown = token.$extensions?.[ALPHA];
+                if (alpha === undefined) return undefined;
+                // The library applies the same alpha, so anything CSS cannot express must fail the build
+                // rather than paint a different colour from the one the contrast tests measured.
+                if (typeof alpha !== 'number' || alpha < 0 || alpha > 1) {
+                    throw new Error(`${token.id}: ${ALPHA} must be a number from 0 to 1`);
+                }
+                if (token.aliasOf === undefined) {
+                    throw new Error(
+                        `${token.id}: ${ALPHA} needs an alias; give a literal colour an alpha in its $value`,
+                    );
+                }
+                const percent = Number((alpha * 100).toFixed(2));
+                return `color-mix(in oklab, var(${variableName(token.aliasOf)}) ${percent}%, transparent)`;
             },
             permutations: [
                 {

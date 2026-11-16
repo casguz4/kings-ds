@@ -61,9 +61,28 @@ const ansiText = [
     'ansi.13',
     'ansi.14',
 ] as const satisfies readonly TokenName[];
+/** Syntax roles, read in the editor and in code blocks on any ground. */
+const syntax = [
+    'syntax.attribute',
+    'syntax.builtin',
+    'syntax.comment',
+    'syntax.constant',
+    'syntax.function',
+    'syntax.keyword',
+    'syntax.number',
+    'syntax.operator',
+    'syntax.parameter',
+    'syntax.property',
+    'syntax.punctuation',
+    'syntax.string',
+    'syntax.tag',
+    'syntax.type',
+    'syntax.variable',
+] as const satisfies readonly TokenName[];
 
 export const CONTRAST_RULES: readonly ContrastRule[] = [
     ...readable.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, 'text on a ground'))),
+    ...syntax.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, 'code on a ground'))),
     ...statuses.map((s) => rule(s, `${s}-tint`, TEXT_MINIMUM, 'status text on its tint (over bg)')),
     rule('text', 'selection', TEXT_MINIMUM, 'text on selection (over bg)'),
     rule('on-primary', 'primary', TEXT_MINIMUM, 'label on primary'),
@@ -75,7 +94,8 @@ export const CONTRAST_RULES: readonly ContrastRule[] = [
         rule('primary', bg, UI_MINIMUM, 'primary fill edge'),
     ]),
     ...ansiText.map((fg) => rule(fg, 'terminal.background', TEXT_MINIMUM, 'ANSI text on terminal background')),
-    rule('terminal.foreground', 'terminal.selection-background', TEXT_MINIMUM, 'terminal selection'),
+    rule('terminal.foreground', 'terminal.background', TEXT_MINIMUM, 'terminal text'),
+    rule('terminal.selection-foreground', 'terminal.selection-background', TEXT_MINIMUM, 'terminal selection'),
     rule('terminal.cursor', 'terminal.background', UI_MINIMUM, 'cursor visible'),
     rule('terminal.cursor-text', 'terminal.cursor', TEXT_MINIMUM, 'character under cursor'),
 ];

@@ -12,6 +12,7 @@ import {
     type ThemeName,
     type TokenName,
 } from '../src/index.ts';
+import paletteSource from '../tokens/palette.json' with { type: 'json' };
 
 /** A pixel sampled from the reference photo and the palette step it seeds. */
 interface BirdSample {
@@ -37,12 +38,14 @@ const esc = (text: string): string =>
     text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const cssVar = (name: string): string => `var(--kings-${name.replaceAll('.', '-')})`;
 const title = (theme: ThemeName): string => (theme === 'dark' ? 'Dark' : 'Light');
+const score = (theme: ThemeName): string =>
+    `${checks[theme].filter((result) => result.pass).length}/${checks[theme].length}`;
 
 // Palette ramps are the same in every theme, so read them from dark.
 const palette = Object.values(themes.dark).filter((token) => /^[a-z]+\.\d+$/.test(token.name));
 const familyOf = (name: string): string => name.slice(0, name.indexOf('.'));
 const stepOf = (name: string): string => name.slice(name.indexOf('.') + 1);
-const families = ['cobalt', 'orange', 'pink', 'red', 'gold', 'green', 'cyan', 'neutral'] as const;
+const families = Object.keys(paletteSource).filter((key) => !key.startsWith('$'));
 
 const ramps = families
     .map((family) => {
@@ -127,7 +130,7 @@ ${a(3, '??')} preview/
 ${prompt}ls
 ${a(4, 'src')}  ${a(4, 'tokens')}  ${a(6, 'dist')}  README.md  ${a(2, 'build.sh')}
 ${prompt}pnpm test
-${a(2, '✓')} dark  ${a(10, '74/74')}   ${a(2, '✓')} light ${a(10, '74/74')}
+${a(2, '✓')} dark  ${a(10, score('dark'))}   ${a(2, '✓')} light ${a(10, score('light'))}
 ${a(9, 'error')} ${a(8, 'none')}  ${a(11, 'warn')} ${a(8, 'none')}  ${a(13, 'magenta')} ${a(14, 'cyan')} ${a(12, 'blue')}
 ${prompt}<span class="sel">selected text</span> <span class="cursor">▌</span></pre>
   </div>

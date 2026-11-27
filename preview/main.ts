@@ -3,8 +3,10 @@
 import '../dist/css/kings.css';
 import './preview.css';
 import {
+    PALETTE_FAMILIES,
     THEMES,
     checkTheme,
+    isPaletteStep,
     resolveTheme,
     type ContrastResult,
     type Hex,
@@ -12,7 +14,6 @@ import {
     type ThemeName,
     type TokenName,
 } from '../src/index.ts';
-import paletteSource from '../tokens/palette.json' with { type: 'json' };
 
 /** A pixel sampled from the reference photo and the palette step it seeds. */
 interface BirdSample {
@@ -42,26 +43,23 @@ const score = (theme: ThemeName): string =>
     `${checks[theme].filter((result) => result.pass).length}/${checks[theme].length}`;
 
 // Palette ramps are the same in every theme, so read them from dark.
-const palette = Object.values(themes.dark).filter((token) => /^[a-z]+\.\d+$/.test(token.name));
+const palette = Object.values(themes.dark).filter((token) => isPaletteStep(token.name));
 const familyOf = (name: string): string => name.slice(0, name.indexOf('.'));
 const stepOf = (name: string): string => name.slice(name.indexOf('.') + 1);
-const families = Object.keys(paletteSource).filter((key) => !key.startsWith('$'));
 
-const ramps = families
-    .map((family) => {
-        const steps = palette
-            .filter((token) => familyOf(token.name) === family)
-            .toSorted((a, b) => Number(stepOf(a.name)) - Number(stepOf(b.name)));
-        const cells = steps
-            .map((token) => {
-                const [l, c, h] = token.oklch;
-                const ink = cssVar(l > 0.62 ? 'neutral.1000' : 'neutral.0');
-                return `<div class="chip" style="background:${cssVar(token.name)};color:${ink}" title="${token.name} ${token.hex} oklch(${l} ${c.toFixed(3)} ${h})"><span>${stepOf(token.name)}</span><span class="hex">${token.hex.slice(1)}</span></div>`;
-            })
-            .join('');
-        return `<div class="ramp"><div class="ramp-name">${family}</div><div class="chips" style="--n:${steps.length}">${cells}</div></div>`;
-    })
-    .join('');
+const ramps = PALETTE_FAMILIES.map((family) => {
+    const steps = palette
+        .filter((token) => familyOf(token.name) === family)
+        .toSorted((a, b) => Number(stepOf(a.name)) - Number(stepOf(b.name)));
+    const cells = steps
+        .map((token) => {
+            const [l, c, h] = token.oklch;
+            const ink = cssVar(l > 0.62 ? 'neutral.1000' : 'neutral.0');
+            return `<div class="chip" style="background:${cssVar(token.name)};color:${ink}" title="${token.name} ${token.hex} oklch(${l} ${c.toFixed(3)} ${h})"><span>${stepOf(token.name)}</span><span class="hex">${token.hex.slice(1)}</span></div>`;
+        })
+        .join('');
+    return `<div class="ramp"><div class="ramp-name">${family}</div><div class="chips" style="--n:${steps.length}">${cells}</div></div>`;
+}).join('');
 
 const bird: readonly BirdSample[] = [
     { part: 'Head', photo: '#1942bf', step: 'cobalt.700' },

@@ -1,5 +1,6 @@
 // Typed access to the tokens Terrazzo generates from tokens/ (see terrazzo.config.ts).
 import { oklch, toHex, type Hex } from './color.ts';
+import { ALPHA_EXTENSION } from './source.ts';
 import { resolver, type Tokens } from './generated/tokens.js';
 
 export const THEMES = ['dark', 'light'] as const;
@@ -7,9 +8,6 @@ export type ThemeName = (typeof THEMES)[number];
 
 /** Every token id, palette steps and theme roles alike, e.g. "cobalt.500" or "text-muted". */
 export type TokenName = keyof Tokens;
-
-/** `$extensions` key that sets a role's opacity (tints, the selection wash). */
-export const ALPHA_EXTENSION = 'dev.kings.alpha';
 
 export interface ResolvedColor {
     readonly name: TokenName;

@@ -170,8 +170,6 @@ export declare const THEMES: readonly ["dark", "light"];
 type ThemeName = (typeof THEMES)[number];
 /** Every token id, palette steps and theme roles alike, e.g. "cobalt.500" or "text-muted". */
 type TokenName = keyof Tokens;
-/** `$extensions` key that sets a role's opacity (tints, the selection wash). */
-export declare const ALPHA_EXTENSION = "dev.kings.alpha";
 interface ResolvedColor {
   readonly name: TokenName;
   /** "#rrggbb", or "#rrggbbaa" when alpha < 1. */
@@ -207,4 +205,10 @@ export declare const CONTRAST_RULES: readonly ContrastRule[];
 export declare function checkContrast(theme: ResolvedTheme, r: ContrastRule): ContrastResult;
 /** Measure every rule against a resolved theme. */
 export declare function checkTheme(theme: ResolvedTheme): ContrastResult[];
+/** `$extensions` key that sets a role's opacity (tints, the selection wash). */
+export declare const ALPHA_EXTENSION = "dev.kings.alpha";
+/** Palette families in palette.json order, e.g. "cobalt", "orange", "neutral". */
+export declare const PALETTE_FAMILIES: readonly string[];
+/** Whether a token id is a palette step ("cobalt.500") rather than a theme role ("bg", "ansi.4"). */
+export declare function isPaletteStep(id: string): boolean;
 export type { ContrastResult, ContrastRule, Hex, ResolvedColor, ResolvedTheme, ThemeName, TokenName };

@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { THEMES, resolveTheme, type TokenName } from '../src/index.ts';
-import palette from '../tokens/palette.json' with { type: 'json' };
+import { THEMES, isPaletteStep, resolveTheme, type TokenName } from '../src/index.ts';
 
 /** The kingfisher's breast: OKLCH hues between gold and red. */
 const orange = (hue: number): boolean => hue > 50 && hue < 75;
-
-const families = new Set(Object.keys(palette).filter((key) => !key.startsWith('$')));
-const isPaletteStep = (name: string): boolean => families.has(name.slice(0, name.indexOf('.')));
 
 describe.each(THEMES)('%s theme tokens', (name) => {
     const theme = resolveTheme(name);

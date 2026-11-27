@@ -130,6 +130,781 @@ function checkContrast(theme, r) {
 function checkTheme(theme) {
 	return CONTRAST_RULES.map((r) => checkContrast(theme, r));
 }
+// tokens/palette.json
+var palette_default = {
+	$description: "Kings DS palette. The only file with literal colours; every other token aliases these. Values are OKLCH: [lightness 0-1, chroma, hue degrees]. Out-of-gamut chroma is reduced at build time.",
+	cobalt: {
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.014,
+				265
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.94,
+				.028,
+				265
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.89,
+				.053,
+				265
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.82,
+				.089,
+				265
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.74,
+				.133,
+				265
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.65,
+				.186,
+				265
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.56,
+				.21,
+				265
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.47,
+				.21,
+				265
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.39,
+				.21,
+				265
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.31,
+				.158,
+				265
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.158,
+				265
+			]
+		} },
+		"$type": "color",
+		"$description": "Kingfisher head and back. Brand primary."
+	},
+	orange: {
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.019,
+				62
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.94,
+				.039,
+				62
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.89,
+				.074,
+				62
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.82,
+				.127,
+				62
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.74,
+				.17,
+				62
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.65,
+				.15,
+				62
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.56,
+				.129,
+				62
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.47,
+				.108,
+				62
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.39,
+				.09,
+				62
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.31,
+				.072,
+				62
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.056,
+				62
+			]
+		} },
+		"$type": "color",
+		"$description": "Kingfisher breast. Accent; terminal cursor."
+	},
+	pink: {
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.017,
+				355
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.94,
+				.034,
+				355
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.89,
+				.065,
+				355
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.82,
+				.114,
+				355
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.74,
+				.17,
+				355
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.65,
+				.17,
+				355
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.56,
+				.17,
+				355
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.47,
+				.17,
+				355
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.39,
+				.16,
+				355
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.31,
+				.128,
+				355
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.099,
+				355
+			]
+		} },
+		"$type": "color",
+		"$description": "Kingfisher flank, nudged toward magenta. ANSI magenta, UI accent."
+	},
+	red: {
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.015,
+				28
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.94,
+				.03,
+				28
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.89,
+				.058,
+				28
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.82,
+				.101,
+				28
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.74,
+				.159,
+				28
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.65,
+				.19,
+				28
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.56,
+				.19,
+				28
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.47,
+				.19,
+				28
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.39,
+				.16,
+				28
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.31,
+				.127,
+				28
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.099,
+				28
+			]
+		} },
+		"$type": "color",
+		"$description": "Derived. Error and danger."
+	},
+	gold: {
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.038,
+				98
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.94,
+				.051,
+				98
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.89,
+				.073,
+				98
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.82,
+				.15,
+				98
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.74,
+				.15,
+				98
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.65,
+				.134,
+				98
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.56,
+				.116,
+				98
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.47,
+				.097,
+				98
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.39,
+				.081,
+				98
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.31,
+				.064,
+				98
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.05,
+				98
+			]
+		} },
+		"$type": "color",
+		"$description": "Derived, kept clear of orange. Warning."
+	},
+	green: {
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.04,
+				148
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.94,
+				.054,
+				148
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.89,
+				.078,
+				148
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.82,
+				.16,
+				148
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.74,
+				.16,
+				148
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.65,
+				.16,
+				148
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.56,
+				.16,
+				148
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.47,
+				.136,
+				148
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.39,
+				.113,
+				148
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.31,
+				.09,
+				148
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.07,
+				148
+			]
+		} },
+		"$type": "color",
+		"$description": "Derived. Success."
+	},
+	cyan: {
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.026,
+				210
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.94,
+				.041,
+				210
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.89,
+				.059,
+				210
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.82,
+				.12,
+				210
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.74,
+				.12,
+				210
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.65,
+				.112,
+				210
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.56,
+				.097,
+				210
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.47,
+				.081,
+				210
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.39,
+				.068,
+				210
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.31,
+				.054,
+				210
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.042,
+				210
+			]
+		} },
+		"$type": "color",
+		"$description": "Derived. Info."
+	},
+	neutral: {
+		"0": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.99,
+				.018,
+				100
+			]
+		} },
+		"50": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.97,
+				.018,
+				96.6
+			]
+		} },
+		"100": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.945,
+				.017,
+				92.3
+			]
+		} },
+		"200": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.9,
+				.016,
+				84.5
+			]
+		} },
+		"300": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.83,
+				.014,
+				72.5
+			]
+		} },
+		"400": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.72,
+				.012,
+				53.6
+			]
+		} },
+		"500": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.6,
+				.009,
+				32.9
+			]
+		} },
+		"600": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.5,
+				.009,
+				15.7
+			]
+		} },
+		"700": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.41,
+				.011,
+				.3
+			]
+		} },
+		"800": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.33,
+				.013,
+				346.5
+			]
+		} },
+		"850": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.28,
+				.014,
+				337.9
+			]
+		} },
+		"900": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.24,
+				.015,
+				331
+			]
+		} },
+		"950": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.205,
+				.015,
+				325
+			]
+		} },
+		"1000": { "$value": {
+			"colorSpace": "oklch",
+			"components": [
+				.17,
+				.016,
+				319
+			]
+		} },
+		"$type": "color",
+		"$description": "Warm-to-violet greys: cream at the light end (hue 100), the wing's brown-violet at the dark end (hue 319)."
+	}
+};
+// src/source.ts
+/** `$extensions` key that sets a role's opacity (tints, the selection wash). */
+const ALPHA_EXTENSION = "dev.kings.alpha";
+/** Palette families in palette.json order, e.g. "cobalt", "orange", "neutral". */
+const PALETTE_FAMILIES = Object.keys(palette_default).filter((key) => !key.startsWith("$"));
+const families = new Set(PALETTE_FAMILIES);
+/** Whether a token id is a palette step ("cobalt.500") rather than a theme role ("bg", "ansi.4"). */
+function isPaletteStep(id) {
+	const dot = id.indexOf(".");
+	return dot > 0 && families.has(id.slice(0, dot));
+}
 // src/generated/tokens.js
 /** ------------------------------------------
 *  Autogenerated by ⛋ Terrazzo. DO NOT EDIT!
@@ -4026,8 +4801,6 @@ const resolver = {
 };
 // src/tokens.ts
 const THEMES = ["dark", "light"];
-/** `$extensions` key that sets a role's opacity (tints, the selection wash). */
-const ALPHA_EXTENSION = "dev.kings.alpha";
 const tokenNames = (tokens) => Object.keys(tokens);
 /** Every token of one theme as an sRGB hex, with aliases already followed. */
 function resolveTheme(theme) {
@@ -4052,4 +4825,4 @@ function resolveTheme(theme) {
 	});
 	return Object.fromEntries(entries);
 }
-export { ALPHA_EXTENSION, CONTRAST_RULES, TEXT_MINIMUM, THEMES, UI_MINIMUM, checkContrast, checkTheme, composite, contrast, resolveTheme };
+export { ALPHA_EXTENSION, CONTRAST_RULES, PALETTE_FAMILIES, TEXT_MINIMUM, THEMES, UI_MINIMUM, checkContrast, checkTheme, composite, contrast, isPaletteStep, resolveTheme };

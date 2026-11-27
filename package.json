@@ -24,7 +24,7 @@
         "build:preview": "vite build",
         "dev": "vite",
         "test": "vitest run",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "tsc --noEmit && tsc -p tsconfig.build.json --noEmit",
         "lint": "oxlint",
         "format": "oxfmt",
         "format:check": "oxfmt --check",

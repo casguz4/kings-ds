@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTRAST_RULES, THEMES, checkContrast, resolveTheme, type TokenName } from '../src/index.ts';
-import palette from '../tokens/palette.json' with { type: 'json' };
+import { CONTRAST_RULES, THEMES, checkContrast, isPaletteStep, resolveTheme, type TokenName } from '../src/index.ts';
 
 /** Roles that have no contrast rule, and why. Every other role must appear in at least one rule. */
 const EXEMPT: Partial<Record<TokenName, string>> = {
@@ -10,9 +9,6 @@ const EXEMPT: Partial<Record<TokenName, string>> = {
     border: 'decorative hairline, never the only edge of a control',
     'text-disabled': 'disabled labels are exempt from WCAG minimums',
 };
-
-const families = new Set(Object.keys(palette).filter((key) => !key.startsWith('$')));
-const isPaletteStep = (name: string): boolean => families.has(name.slice(0, name.indexOf('.')));
 
 describe.each(THEMES)('%s theme contrast', (name) => {
     const theme = resolveTheme(name);

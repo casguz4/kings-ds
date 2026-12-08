@@ -3,7 +3,7 @@
     "bg-sunken": {
         "$type": "color",
         "$value": "{neutral.100}",
-        "$description": "Wells: code blocks, sidebars, the terminal's own ground."
+        "$description": "Wells: code blocks and sidebars."
     },
     "bg": {
         "$type": "color",

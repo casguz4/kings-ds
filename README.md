@@ -26,7 +26,7 @@ import { resolveTheme, checkTheme } from 'kings-ds';
 
 const dark = resolveTheme('dark');
 dark['terminal.cursor'].hex; // "#f58e02"
-checkTheme(dark).every((result) => result.pass); // true
+checkTheme(dark, 'dark').every((result) => result.pass); // true
 ```
 
 ## Layout

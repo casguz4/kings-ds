@@ -20,8 +20,9 @@ function toHex(color) {
 function composite(foreground, ground) {
 	return formatHex(blend([ground, foreground], "normal", "rgb"));
 }
-/** WCAG 2 contrast ratio. A translucent foreground is composited over the background first. */
+/** WCAG 2 contrast ratio. A translucent foreground is composited over the background, which must be opaque. */
 function contrast(foreground, background) {
+	if (background.length > 7) throw new Error(`${background} is translucent; composite it onto its ground first`);
 	return wcagContrast(composite(foreground, background), background);
 }
 // src/contrast.ts
@@ -60,7 +61,10 @@ const statuses = [
 	"info",
 	"danger"
 ];
-/** ANSI slots used as text: everything except black (0), white (7) and bright white (15). */
+/**
+* ANSI slots used as text in every theme: all but black (0), white (7) and bright white (15). Those three sit on the
+* ground in one theme and are text in the other, so `contrastRules` adds them per theme.
+*/
 const ansiText = [
 	"ansi.1",
 	"ansi.2",
@@ -94,6 +98,7 @@ const syntax = [
 	"syntax.type",
 	"syntax.variable"
 ];
+/** The rules every theme must pass. `contrastRules` adds the ones that hold for a single theme. */
 const CONTRAST_RULES = [
 	...readable.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, "text on a ground"))),
 	...syntax.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, "code on a ground"))),
@@ -126,9 +131,18 @@ function checkContrast(theme, r) {
 		backgroundHex
 	};
 }
-/** Measure every rule against a resolved theme. */
-function checkTheme(theme) {
-	return CONTRAST_RULES.map((r) => checkContrast(theme, r));
+/** Black is text on a light terminal; white and bright white are text on a dark one. */
+const ansiTextIn = {
+	dark: ["ansi.7", "ansi.15"],
+	light: ["ansi.0"]
+};
+/** Every rule for one theme: the shared rules, plus the black or white ANSI slots that are text in it. */
+function contrastRules(name) {
+	return [...CONTRAST_RULES, ...ansiTextIn[name].map((fg) => rule(fg, "terminal.background", TEXT_MINIMUM, "ANSI text on terminal background"))];
+}
+/** Measure every rule for one theme against its resolved tokens. */
+function checkTheme(theme, name) {
+	return contrastRules(name).map((r) => checkContrast(theme, r));
 }
 // src/generated/tokens.js
 /** ------------------------------------------
@@ -385,7 +399,7 @@ const PERMUTATIONS = {
 		},
 		"bg-sunken": {
 			"$type": "color",
-			"$description": "Wells: code blocks, sidebars, the terminal's own ground.",
+			"$description": "Wells: code blocks and sidebars.",
 			"$value": {
 				"colorSpace": "oklch",
 				"components": [
@@ -2321,7 +2335,7 @@ const PERMUTATIONS = {
 		},
 		"bg-sunken": {
 			"$type": "color",
-			"$description": "Wells: code blocks, sidebars, the terminal's own ground.",
+			"$description": "Wells: code blocks and sidebars.",
 			"$value": {
 				"colorSpace": "oklch",
 				"components": [
@@ -4052,4 +4066,4 @@ function resolveTheme(theme) {
 	});
 	return Object.fromEntries(entries);
 }
-export { ALPHA_EXTENSION, CONTRAST_RULES, TEXT_MINIMUM, THEMES, UI_MINIMUM, checkContrast, checkTheme, composite, contrast, resolveTheme };
+export { ALPHA_EXTENSION, CONTRAST_RULES, TEXT_MINIMUM, THEMES, UI_MINIMUM, checkContrast, checkTheme, composite, contrast, contrastRules, resolveTheme };

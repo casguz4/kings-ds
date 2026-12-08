@@ -43,7 +43,7 @@
   --kings-ansi-15: var(--kings-neutral-50);
   /* Page and editor background. */
   --kings-bg: var(--kings-neutral-950);
-  /* Wells: code blocks, sidebars, the terminal's own ground. */
+  /* Wells: code blocks and sidebars. */
   --kings-bg-sunken: var(--kings-neutral-1000);
   /* Decorative hairlines and dividers. Never the only edge of a control. */
   --kings-border: var(--kings-neutral-800);
@@ -320,7 +320,7 @@
   --kings-ansi-15: var(--kings-neutral-100);
   /* Page and editor background. */
   --kings-bg: var(--kings-neutral-50);
-  /* Wells: code blocks, sidebars, the terminal's own ground. */
+  /* Wells: code blocks and sidebars. */
   --kings-bg-sunken: var(--kings-neutral-100);
   /* Decorative hairlines and dividers. Never the only edge of a control. */
   --kings-border: var(--kings-neutral-200);
@@ -447,7 +447,7 @@
     --kings-ansi-15: var(--kings-neutral-100);
     /* Page and editor background. */
     --kings-bg: var(--kings-neutral-50);
-    /* Wells: code blocks, sidebars, the terminal's own ground. */
+    /* Wells: code blocks and sidebars. */
     --kings-bg-sunken: var(--kings-neutral-100);
     /* Decorative hairlines and dividers. Never the only edge of a control. */
     --kings-border: var(--kings-neutral-200);

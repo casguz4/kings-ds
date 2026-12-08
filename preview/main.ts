@@ -6,6 +6,7 @@ import {
     PALETTE_FAMILIES,
     THEMES,
     checkTheme,
+    cssVariable,
     isPaletteStep,
     resolveTheme,
     type ContrastResult,
@@ -37,7 +38,7 @@ const checks: Record<ThemeName, readonly ContrastResult[]> = {
 
 const esc = (text: string): string =>
     text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const cssVar = (name: string): string => `var(--kings-${name.replaceAll('.', '-')})`;
+const cssVar = (name: string): string => `var(${cssVariable(name)})`;
 const title = (theme: ThemeName): string => (theme === 'dark' ? 'Dark' : 'Light');
 const score = (theme: ThemeName): string =>
     `${checks[theme].filter((result) => result.pass).length}/${checks[theme].length}`;

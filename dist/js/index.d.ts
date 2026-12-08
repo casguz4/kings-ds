@@ -214,4 +214,6 @@ export declare const ALPHA_EXTENSION = "dev.kings.alpha";
 export declare const PALETTE_FAMILIES: readonly string[];
 /** Whether a token id is a palette step ("cobalt.500") rather than a theme role ("bg", "ansi.4"). */
 export declare function isPaletteStep(id: string): boolean;
+/** The CSS custom property for a token: "text-muted" → "--kings-text-muted", "cobalt.500" → "--kings-cobalt-500". */
+export declare function cssVariable(id: string): `--kings-${string}`;
 export type { ContrastResult, ContrastRule, Hex, ResolvedColor, ResolvedTheme, ThemeName, TokenName };

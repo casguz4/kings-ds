@@ -1,4 +1,5 @@
-// Facts about the token source files, shared by terrazzo.config.ts, the library, the tests and the preview.
+// Facts about the token source files and their CSS names, shared by terrazzo.config.ts, the library, the tests
+// and the preview.
 // Nothing here reads generated output, so the build config can import it before the first build.
 import palette from '../tokens/palette.json' with { type: 'json' };
 
@@ -14,4 +15,9 @@ const families: ReadonlySet<string> = new Set(PALETTE_FAMILIES);
 export function isPaletteStep(id: string): boolean {
     const dot = id.indexOf('.');
     return dot > 0 && families.has(id.slice(0, dot));
+}
+
+/** The CSS custom property for a token: "text-muted" → "--kings-text-muted", "cobalt.500" → "--kings-cobalt-500". */
+export function cssVariable(id: string): `--kings-${string}` {
+    return `--kings-${id.replaceAll('.', '-')}`;
 }

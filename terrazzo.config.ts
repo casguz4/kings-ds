@@ -3,12 +3,11 @@ import css from '@terrazzo/plugin-css';
 import js from '@terrazzo/plugin-js';
 import type { TokenNormalized, TokenNormalizedSet } from '@terrazzo/token-types';
 import { oklch, toHex } from './src/color.ts';
-import { ALPHA_EXTENSION, PALETTE_FAMILIES } from './src/source.ts';
+import { ALPHA_EXTENSION, PALETTE_FAMILIES, cssVariable } from './src/source.ts';
 
 /** Palette families are identical in every theme (test/tokens.test.ts enforces it), so only the default theme emits them. */
 const PALETTE = PALETTE_FAMILIES.map((family) => `${family}.*`);
 
-const variableName = (id: string): string => `--kings-${id.replaceAll('.', '-')}`;
 const indent = (text: string, by: string): string => text.replaceAll('\n', `\n${by}`);
 const translucent = (token: TokenNormalized | undefined): boolean =>
     token?.$extensions?.[ALPHA_EXTENSION] !== undefined;
@@ -49,7 +48,7 @@ function transformColor(token: TokenNormalized, tokensSet: TokenNormalizedSet): 
         throw new Error(`${token.id}: ${ALPHA_EXTENSION} needs an opaque alias, and ${token.aliasOf} is translucent`);
     }
     const percent = Number((alpha * 100).toFixed(2));
-    return `color-mix(in oklab, var(${variableName(token.aliasOf)}) ${percent}%, transparent)`;
+    return `color-mix(in oklab, var(${cssVariable(token.aliasOf)}) ${percent}%, transparent)`;
 }
 
 export default defineConfig({
@@ -61,7 +60,7 @@ export default defineConfig({
         // CSS custom properties: dark by default, light when the OS asks for it, either forced with data-theme.
         css({
             filename: 'css/kings.css',
-            variableName: (token) => variableName(token.id),
+            variableName: (token) => cssVariable(token.id),
             transform: (token, { tokensSet }) => transformColor(token, tokensSet),
             permutations: [
                 {

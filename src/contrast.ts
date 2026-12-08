@@ -1,6 +1,6 @@
 // The contrast rules every theme must pass. test/contrast.test.ts runs them.
 import { composite, contrast, type Hex } from './color.ts';
-import type { ResolvedTheme, TokenName } from './tokens.ts';
+import type { ResolvedTheme, ThemeName, TokenName } from './tokens.ts';
 
 /** WCAG AA for body text. */
 export const TEXT_MINIMUM = 4.5;
@@ -45,7 +45,10 @@ const readable = [
 ] as const satisfies readonly TokenName[];
 const grounds = ['bg', 'bg-sunken', 'surface', 'surface-raised'] as const satisfies readonly TokenName[];
 const statuses = ['success', 'warning', 'info', 'danger'] as const satisfies readonly TokenName[];
-/** ANSI slots used as text: everything except black (0), white (7) and bright white (15). */
+/**
+ * ANSI slots used as text in every theme: all but black (0), white (7) and bright white (15). Those three sit on the
+ * ground in one theme and are text in the other, so `contrastRules` adds them per theme.
+ */
 const ansiText = [
     'ansi.1',
     'ansi.2',
@@ -80,6 +83,7 @@ const syntax = [
     'syntax.variable',
 ] as const satisfies readonly TokenName[];
 
+/** The rules every theme must pass. `contrastRules` adds the ones that hold for a single theme. */
 export const CONTRAST_RULES: readonly ContrastRule[] = [
     ...readable.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, 'text on a ground'))),
     ...syntax.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, 'code on a ground'))),
@@ -108,7 +112,23 @@ export function checkContrast(theme: ResolvedTheme, r: ContrastRule): ContrastRe
     return { ...r, ratio, pass: ratio >= r.minimum, foregroundHex, backgroundHex };
 }
 
-/** Measure every rule against a resolved theme. */
-export function checkTheme(theme: ResolvedTheme): ContrastResult[] {
-    return CONTRAST_RULES.map((r) => checkContrast(theme, r));
+/** Black is text on a light terminal; white and bright white are text on a dark one. */
+const ansiTextIn = {
+    dark: ['ansi.7', 'ansi.15'],
+    light: ['ansi.0'],
+} as const satisfies Record<ThemeName, readonly TokenName[]>;
+
+/** Every rule for one theme: the shared rules, plus the black or white ANSI slots that are text in it. */
+export function contrastRules(name: ThemeName): readonly ContrastRule[] {
+    return [
+        ...CONTRAST_RULES,
+        ...ansiTextIn[name].map((fg) =>
+            rule(fg, 'terminal.background', TEXT_MINIMUM, 'ANSI text on terminal background'),
+        ),
+    ];
+}
+
+/** Measure every rule for one theme against its resolved tokens. */
+export function checkTheme(theme: ResolvedTheme, name: ThemeName): ContrastResult[] {
+    return contrastRules(name).map((r) => checkContrast(theme, r));
 }

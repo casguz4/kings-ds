@@ -5,6 +5,7 @@ export {
     UI_MINIMUM,
     checkContrast,
     checkTheme,
+    contrastRules,
     type ContrastResult,
     type ContrastRule,
 } from './contrast.ts';

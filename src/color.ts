@@ -21,7 +21,8 @@ export function composite(foreground: Hex, ground: Hex): Hex {
     return formatHex(blend([ground, foreground], 'normal', 'rgb')) as Hex;
 }
 
-/** WCAG 2 contrast ratio. A translucent foreground is composited over the background first. */
+/** WCAG 2 contrast ratio. A translucent foreground is composited over the background, which must be opaque. */
 export function contrast(foreground: Hex, background: Hex): number {
+    if (background.length > 7) throw new Error(`${background} is translucent; composite it onto its ground first`);
     return wcagContrast(composite(foreground, background), background);
 }

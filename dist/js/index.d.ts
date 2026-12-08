@@ -4,7 +4,7 @@ import { ColorTokenNormalized } from "@terrazzo/token-types";
 type Hex = `#${string}`;
 /** Flatten a translucent colour onto an opaque ground, the way the browser paints it. */
 export declare function composite(foreground: Hex, ground: Hex): Hex;
-/** WCAG 2 contrast ratio. A translucent foreground is composited over the background first. */
+/** WCAG 2 contrast ratio. A translucent foreground is composited over the background, which must be opaque. */
 export declare function contrast(foreground: Hex, background: Hex): number;
 type Color = Pick<ColorTokenNormalized, "$type" | "$value" | "$description" | "$extensions" | "$deprecated">;
 interface Tokens {
@@ -200,11 +200,14 @@ interface ContrastResult extends ContrastRule {
   /** The background as it appears on screen, after compositing over bg. */
   readonly backgroundHex: Hex;
 }
+/** The rules every theme must pass. `contrastRules` adds the ones that hold for a single theme. */
 export declare const CONTRAST_RULES: readonly ContrastRule[];
 /** Measure one rule against a resolved theme. Translucent backgrounds are composited over bg first. */
 export declare function checkContrast(theme: ResolvedTheme, r: ContrastRule): ContrastResult;
-/** Measure every rule against a resolved theme. */
-export declare function checkTheme(theme: ResolvedTheme): ContrastResult[];
+/** Every rule for one theme: the shared rules, plus the black or white ANSI slots that are text in it. */
+export declare function contrastRules(name: ThemeName): readonly ContrastRule[];
+/** Measure every rule for one theme against its resolved tokens. */
+export declare function checkTheme(theme: ResolvedTheme, name: ThemeName): ContrastResult[];
 /** `$extensions` key that sets a role's opacity (tints, the selection wash). */
 export declare const ALPHA_EXTENSION = "dev.kings.alpha";
 /** Palette families in palette.json order, e.g. "cobalt", "orange", "neutral". */

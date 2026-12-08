@@ -31,8 +31,8 @@ type SyntaxRole = Extract<TokenName, `syntax.${string}`> extends `syntax.${infer
 
 const themes: Record<ThemeName, ResolvedTheme> = { dark: resolveTheme('dark'), light: resolveTheme('light') };
 const checks: Record<ThemeName, readonly ContrastResult[]> = {
-    dark: checkTheme(themes.dark),
-    light: checkTheme(themes.light),
+    dark: checkTheme(themes.dark, 'dark'),
+    light: checkTheme(themes.light, 'light'),
 };
 
 const esc = (text: string): string =>

@@ -9,8 +9,8 @@ export {
     type ContrastResult,
     type ContrastRule,
 } from './contrast.ts';
+export { ALPHA_EXTENSION, PALETTE_FAMILIES, cssVariable, isPaletteStep } from './source.ts';
 export {
-    ALPHA_EXTENSION,
     THEMES,
     resolveTheme,
     type ResolvedColor,

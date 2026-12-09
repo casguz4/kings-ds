@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { THEMES, checkContrast, contrastRules, resolveTheme, type ThemeName, type TokenName } from '../src/index.ts';
-import palette from '../tokens/palette.json' with { type: 'json' };
+import {
+    THEMES,
+    checkContrast,
+    contrastRules,
+    isPaletteStep,
+    resolveTheme,
+    type ThemeName,
+    type TokenName,
+} from '../src/index.ts';
 
 type Exemptions = Partial<Record<TokenName, string>>;
 
@@ -18,9 +25,6 @@ const EXEMPT: Record<ThemeName, Exemptions> = {
         'ansi.15': 'bright white: close to the light ground by design',
     },
 };
-
-const families = new Set(Object.keys(palette).filter((key) => !key.startsWith('$')));
-const isPaletteStep = (name: string): boolean => families.has(name.slice(0, name.indexOf('.')));
 
 describe.each(THEMES)('%s theme contrast', (name) => {
     const theme = resolveTheme(name);

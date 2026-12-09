@@ -21,6 +21,8 @@ body {
 
 The CSS is dark by default and follows the OS when it asks for light. Force either with `data-theme="dark"` or `data-theme="light"` on any element.
 
+Every colour is plain sRGB: the CSS paints the same hex as the library, the contrast tests and the terminal and editor themes, on every screen.
+
 ```ts
 import { resolveTheme, checkTheme } from 'kings-ds';
 

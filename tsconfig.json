@@ -1,10 +1,10 @@
 {
     "compilerOptions": {
         "target": "ES2023",
-        "lib": ["ES2023"],
-        "module": "NodeNext",
-        "moduleResolution": "NodeNext",
-        "types": ["node"],
+        "lib": ["ES2023", "DOM"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "types": ["node", "vite/client"],
         "strict": true,
         "noUncheckedIndexedAccess": true,
         "exactOptionalPropertyTypes": true,
@@ -15,8 +15,9 @@
         "noUnusedParameters": true,
         "verbatimModuleSyntax": true,
         "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
         "noEmit": true,
         "skipLibCheck": true
     },
-    "include": ["scripts"]
+    "include": ["src", "test", "preview", "*.config.ts"]
 }

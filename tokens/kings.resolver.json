@@ -1,0 +1,22 @@
+{
+    "name": "Kings DS",
+    "version": "2025.10",
+    "description": "The palette is always loaded. The theme modifier layers the dark or light roles on top of it.",
+    "sets": {
+        "palette": {
+            "description": "OKLCH hue ramps. The only literal colours.",
+            "sources": [{ "$ref": "palette.json" }]
+        }
+    },
+    "modifiers": {
+        "theme": {
+            "description": "Semantic roles, ANSI slots and syntax roles for each theme.",
+            "contexts": {
+                "dark": [{ "$ref": "themes/dark.json" }],
+                "light": [{ "$ref": "themes/light.json" }]
+            },
+            "default": "dark"
+        }
+    },
+    "resolutionOrder": [{ "$ref": "#/sets/palette" }, { "$ref": "#/modifiers/theme" }]
+}

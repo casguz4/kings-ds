@@ -1,0 +1,3 @@
+# Build outputs: GitHub collapses them in diffs and leaves them out of language stats.
+dist/** linguist-generated=true
+src/generated/** linguist-generated=true

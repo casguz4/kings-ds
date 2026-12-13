@@ -5,6 +5,7 @@
     "description": "Kings DS: one token source for Ghostty, Neovim and CSS.",
     "files": [
         "dist/css",
+        "dist/ghostty",
         "dist/js",
         "tokens"
     ],

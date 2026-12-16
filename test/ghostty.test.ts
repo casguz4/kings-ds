@@ -1,5 +1,5 @@
-// The Ghostty theme files must paint what the library resolves, key by key. The snapshots make any change to a
-// theme file show up in review.
+// The Ghostty theme files must paint what the library resolves, key by key. The files are committed under dist/,
+// so any change to them shows up in review, and CI fails if they are stale.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
@@ -20,10 +20,6 @@ describe.each(THEMES)('%s Ghostty theme', (name) => {
     const rendered = ghosttyTheme(name, color);
     const file = readFileSync(new URL(`../dist/ghostty/${ghosttyFileName(name)}`, import.meta.url), 'utf8');
     const settings = [...file.matchAll(/^([a-z-]+) = (\S+)$/gm)].map(([, key = '', value = '']) => [key, value]);
-
-    it('matches its snapshot', async () => {
-        await expect(rendered).toMatchFileSnapshot(`__snapshots__/ghostty/${ghosttyFileName(name)}`);
-    });
 
     it('is the file the build wrote', () => {
         expect(file).toBe(rendered);

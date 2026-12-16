@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { THEMES, isPaletteStep, resolveTheme, type TokenName } from '../src/index.ts';
+import kingsResolver from '../tokens/kings.resolver.json' with { type: 'json' };
 
 /** The kingfisher's breast: OKLCH hues between gold and red. */
 const orange = (hue: number): boolean => hue > 50 && hue < 75;
@@ -44,4 +45,8 @@ it('keeps every palette step identical across themes', () => {
             alpha: dark[step]?.alpha,
         });
     }
+});
+
+it('lists the same themes as the resolver', () => {
+    expect(THEMES).toEqual(Object.keys(kingsResolver.modifiers.theme.contexts));
 });

@@ -3,6 +3,10 @@
 // Nothing here reads generated output, so the build config can import it before the first build.
 import palette from '../tokens/palette.json' with { type: 'json' };
 
+/** The contexts of the `theme` modifier in tokens/kings.resolver.json. test/tokens.test.ts checks they match. */
+export const THEMES = ['dark', 'light'] as const;
+export type ThemeName = (typeof THEMES)[number];
+
 /** `$extensions` key that sets a role's opacity (tints, the selection wash). */
 export const ALPHA_EXTENSION = 'dev.kings.alpha';
 

@@ -1,6 +1,7 @@
 // The contrast rules every theme must pass. test/contrast.test.ts runs them.
 import { composite, contrast, type Hex } from './color.ts';
-import type { ResolvedTheme, ThemeName, TokenName } from './tokens.ts';
+import type { ThemeName } from './source.ts';
+import type { ResolvedTheme, TokenName } from './tokens.ts';
 
 /** WCAG AA for body text. */
 export const TEXT_MINIMUM = 4.5;

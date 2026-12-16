@@ -1,16 +1,11 @@
 // Terrazzo plugin for Ghostty: writes dist/ghostty/kings-dark and kings-light from the ANSI and terminal tokens.
 // Colours take the same OKLCH-to-sRGB step as the library, and the build stops if a terminal colour misses its
 // contrast minimum, so a theme file never ships colours the contrast tests reject.
-import type { defineConfig } from '@terrazzo/cli';
+import type { Plugin } from '@terrazzo/parser';
 import { contrast, oklch, toHex, type Hex } from '../src/color.ts';
 import { contrastRules } from '../src/contrast.ts';
-import { ALPHA_EXTENSION } from '../src/source.ts';
-import type { ThemeName, TokenName } from '../src/tokens.ts';
-
-type Plugin = NonNullable<Parameters<typeof defineConfig>[0]['plugins']>[number];
-
-/** Written out rather than imported: src/tokens.ts reads generated output, which the build must not need. */
-const THEMES = ['dark', 'light'] as const satisfies readonly ThemeName[];
+import { ALPHA_EXTENSION, THEMES, type ThemeName } from '../src/source.ts';
+import type { TokenName } from '../src/tokens.ts';
 
 const ANSI_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] as const;
 

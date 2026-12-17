@@ -31,6 +31,14 @@ dark['terminal.cursor'].hex; // "#f58e02"
 checkTheme(dark, 'dark').every((result) => result.pass); // true
 ```
 
+### Ghostty
+
+Copy `dist/ghostty/kings-dark` and `dist/ghostty/kings-light` into `~/.config/ghostty/themes/`, then set the theme in your Ghostty config. Ghostty switches between the two as the OS goes light or dark.
+
+```ini
+theme = light:kings-light,dark:kings-dark
+```
+
 ## Layout
 
 | Path                                    | What it is                                                                                                    |
@@ -38,11 +46,12 @@ checkTheme(dark, 'dark').every((result) => result.pass); // true
 | `tokens/palette.json`                   | Hue ramps in OKLCH. The only file with literal colours.                                                       |
 | `tokens/themes/dark.json`, `light.json` | Semantic roles, ANSI 0-15, terminal chrome and syntax roles. Every value aliases the palette or another role. |
 | `tokens/kings.resolver.json`            | [DTCG resolver](https://www.designtokens.org/tr/2025.10/resolver/): the palette set plus a `theme` modifier.  |
-| `terrazzo.config.ts`                    | [Terrazzo](https://terrazzo.app) build: CSS variables and typed token data.                                   |
+| `terrazzo.config.ts`                    | [Terrazzo](https://terrazzo.app) build: CSS variables, typed token data and the Ghostty themes.               |
+| `plugins/ghostty.ts`                    | Terrazzo plugin that writes the Ghostty themes and stops the build if a terminal colour misses its contrast.  |
 | `src/`                                  | The library: resolved themes and the contrast rules. Colour maths is [culori](https://culorijs.org).          |
 | `test/`                                 | Vitest. Every contrast rule is a test case in both themes.                                                    |
 | `preview/`                              | Vite page with ramps, both themes, a terminal and code sample, and every contrast result.                     |
-| `dist/css`, `dist/js`, `src/generated`  | Build outputs. Committed so the repo installs without a build; CI fails if they are stale.                    |
+| `dist/`, `src/generated`                | Build outputs, Ghostty themes included. Committed so the repo installs without a build; CI fails if stale.    |
 
 Tokens use the [W3C Design Tokens format](https://www.designtokens.org/tr/2025.10/format/). A translucent role (a tint or the selection wash) sets its opacity with `$extensions["dev.kings.alpha"]`.
 
@@ -65,7 +74,7 @@ Text roles need 4.5:1 on every ground, and borders, focus rings and the cursor n
 ## Roadmap
 
 1. Palette and preview (done)
-2. Build core, CSS output, CI check (this release)
-3. Ghostty themes
+2. Build core, CSS output, CI check (done)
+3. Ghostty themes (this release)
 4. Neovim colorscheme
 5. v0.1.0

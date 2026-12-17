@@ -2,6 +2,7 @@ import { defineConfig } from '@terrazzo/cli';
 import css from '@terrazzo/plugin-css';
 import js from '@terrazzo/plugin-js';
 import type { TokenNormalized, TokenNormalizedSet } from '@terrazzo/token-types';
+import ghostty from './plugins/ghostty.ts';
 import { oklch, toHex } from './src/color.ts';
 import { ALPHA_EXTENSION, PALETTE_FAMILIES, cssVariable } from './src/source.ts';
 
@@ -78,5 +79,7 @@ export default defineConfig({
                 },
             ],
         }),
+        // Ghostty theme files, kings-dark and kings-light, in dist/ghostty.
+        ghostty(),
     ],
 });

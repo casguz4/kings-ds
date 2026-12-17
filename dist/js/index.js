@@ -909,6 +909,8 @@ var palette_default = {
 	}
 };
 // src/source.ts
+/** The contexts of the `theme` modifier in tokens/kings.resolver.json. test/tokens.test.ts checks they match. */
+const THEMES = ["dark", "light"];
 /** `$extensions` key that sets a role's opacity (tints, the selection wash). */
 const ALPHA_EXTENSION = "dev.kings.alpha";
 /** Palette families in palette.json order, e.g. "cobalt", "orange", "neutral". */
@@ -4818,7 +4820,6 @@ const resolver = {
 	}
 };
 // src/tokens.ts
-const THEMES = ["dark", "light"];
 const tokenNames = (tokens) => Object.keys(tokens);
 /** Every token of one theme as an sRGB hex, with aliases already followed. */
 function resolveTheme(theme) {

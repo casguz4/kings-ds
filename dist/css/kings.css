@@ -155,7 +155,7 @@
   --kings-red-800: #860005;
   --kings-red-900: #610003;
   --kings-red-950: #430001;
-  --kings-selection: color-mix(in oklab, var(--kings-cobalt-500) 32%, transparent);
+  --kings-selection: color-mix(in oklab, var(--kings-cobalt-500) 28%, transparent);
   --kings-success: var(--kings-green-400);
   --kings-success-tint: color-mix(in oklab, var(--kings-green-500) 16%, transparent);
   --kings-surface: var(--kings-neutral-900);

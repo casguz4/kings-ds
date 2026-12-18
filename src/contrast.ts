@@ -90,6 +90,7 @@ export const CONTRAST_RULES: readonly ContrastRule[] = [
     ...syntax.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, 'code on a ground'))),
     ...statuses.map((s) => rule(s, `${s}-tint`, TEXT_MINIMUM, 'status text on its tint (over bg)')),
     rule('text', 'selection', TEXT_MINIMUM, 'text on selection (over bg)'),
+    ...syntax.map((fg) => rule(fg, 'selection', TEXT_MINIMUM, 'code on selection (over bg)')),
     rule('on-primary', 'primary', TEXT_MINIMUM, 'label on primary'),
     rule('on-primary', 'primary-hover', TEXT_MINIMUM, 'label on primary hover'),
     rule('on-accent', 'accent', TEXT_MINIMUM, 'label on accent'),

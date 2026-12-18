@@ -89,15 +89,16 @@ export const NEOVIM_GROUPS: Readonly<Record<string, NeovimGroup>> = {
     WinBarNC: { fg: 'text-subtle' },
     TabLine: { fg: 'text-muted', bg: 'surface' },
     TabLineSel: { fg: 'text', bg: 'bg', bold: true },
-    TabLineFill: { bg: 'bg-sunken' },
+    TabLineFill: { bg: 'bg-sunken', minimum: 'none' },
     Title: { fg: 'primary-text', bold: true },
     Directory: { fg: 'primary-text' },
     Visual: { bg: 'selection' },
     VisualNOS: { link: 'Visual' },
     Search: { fg: 'text', bg: 'warning-tint' },
-    CurSearch: { fg: 'on-accent', bg: 'accent', bold: true },
+    // Primary, not accent: the terminal cursor is accent orange and would vanish on the match under it.
+    CurSearch: { fg: 'on-primary', bg: 'primary', bold: true },
     IncSearch: { link: 'CurSearch' },
-    Substitute: { fg: 'on-accent', bg: 'accent' },
+    Substitute: { fg: 'on-primary', bg: 'primary' },
     MatchParen: { fg: 'accent-text', bold: true, underline: true },
     QuickFixLine: { bg: 'selection', bold: true },
     Pmenu: { fg: 'text', bg: 'surface-raised' },
@@ -108,8 +109,8 @@ export const NEOVIM_GROUPS: Readonly<Record<string, NeovimGroup>> = {
     PmenuExtraSel: { fg: 'text-muted', bg: 'selection' },
     PmenuMatch: { fg: 'primary-text', bg: 'surface-raised', bold: true },
     PmenuMatchSel: { fg: 'primary-text', bg: 'selection', bold: true },
-    PmenuSbar: { bg: 'surface-raised' },
-    PmenuThumb: { bg: 'border-strong' },
+    PmenuSbar: { bg: 'surface-raised', minimum: 'none' },
+    PmenuThumb: { bg: 'border-strong', minimum: 'none' },
     WildMenu: { link: 'PmenuSel' },
     ErrorMsg: { fg: 'danger' },
     WarningMsg: { fg: 'warning' },
@@ -249,9 +250,10 @@ export const NEOVIM_GROUPS: Readonly<Record<string, NeovimGroup>> = {
     '@lsp.mod.deprecated': { strikethrough: true },
 
     // LSP and diagnostics
-    LspReferenceText: { bg: 'surface' },
-    LspReferenceRead: { bg: 'surface' },
-    LspReferenceWrite: { bg: 'surface', underline: true },
+    // Not surface: that is CursorLine, so the reference under the cursor would not show.
+    LspReferenceText: { bg: 'info-tint' },
+    LspReferenceRead: { bg: 'info-tint' },
+    LspReferenceWrite: { bg: 'info-tint', underline: true },
     LspInlayHint: { fg: 'text-subtle', bg: 'surface' },
     LspCodeLens: { fg: 'text-subtle' },
     LspSignatureActiveParameter: { fg: 'accent-text', bold: true, underline: true },
@@ -439,14 +441,33 @@ export function neovimPalette(color: (role: TokenName) => Hex): NeovimPalette {
 
 const MINIMUMS = { text: TEXT_MINIMUM, ui: UI_MINIMUM, none: 0 } as const satisfies Record<Minimum, number>;
 
-/** Every group whose colours miss their contrast minimum, as a sentence each. Empty when the theme passes. */
+/** Where a group that sets no background can land: any ground, or inside the selection (Visual, PmenuSel). */
+const FOREGROUND_GROUNDS: readonly TokenName[] = [...NEOVIM_GROUNDS, 'selection'];
+
+/** What a buffer draws: text and every syntax role. A group that sets only a background must keep all of it readable. */
+const BUFFER_TEXT: readonly TokenName[] = [
+    'text',
+    ...new Set(
+        Object.values(NEOVIM_GROUPS).flatMap((group) =>
+            'link' in group || group.fg === undefined || !group.fg.startsWith('syntax.') ? [] : [group.fg],
+        ),
+    ),
+];
+
+/**
+ * Every group whose colours miss their contrast minimum, as a sentence each. Empty when the theme passes. A group with
+ * only a background (a diff line, a tint) must keep the buffer's text readable unless its minimum is 'none'.
+ */
 export function neovimContrastFailures(palette: NeovimPalette): string[] {
     return Object.entries(NEOVIM_GROUPS).flatMap(([name, group]) => {
         if ('link' in group || group.reverse) return [];
-        const grounds = group.bg === undefined ? NEOVIM_GROUNDS : [group.bg];
+        const grounds = group.bg === undefined ? FOREGROUND_GROUNDS : [group.bg];
         const checks: [TokenName, number][] = [];
         if (group.fg !== undefined) checks.push([group.fg, MINIMUMS[group.minimum ?? 'text']]);
         if (group.sp !== undefined) checks.push([group.sp, MINIMUMS[group.minimum ?? 'ui']]);
+        if (group.fg === undefined && group.bg !== undefined && group.minimum !== 'none') {
+            checks.push(...BUFFER_TEXT.map((role): [TokenName, number] => [role, TEXT_MINIMUM]));
+        }
         return checks.flatMap(([role, minimum]) =>
             grounds.flatMap((ground) => {
                 const ratio = contrast(palette[role], palette[ground]);
@@ -460,8 +481,17 @@ export function neovimContrastFailures(palette: NeovimPalette): string[] {
 
 const HEADER = 'Generated from the kings-ds tokens by plugins/neovim.ts: edit those, not this file.';
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const luaKey = (key: string): string => (IDENTIFIER.test(key) ? key : `['${key}']`);
-const luaString = (text: string): string => `'${text}'`;
+const LUA_KEYWORDS = new Set(
+    'and break do else elseif end false for function goto if in local nil not or repeat return then true until while'.split(
+        ' ',
+    ),
+);
+/** A Lua string literal in single quotes, with backslashes, quotes and line breaks escaped. */
+export const luaString = (text: string): string =>
+    `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n').replaceAll('\r', '\\r')}'`;
+/** A table key: bare when it is a plain name, bracketed when it is a keyword or anything else. */
+export const luaKey = (key: string): string =>
+    IDENTIFIER.test(key) && !LUA_KEYWORDS.has(key) ? key : `[${luaString(key)}]`;
 
 /** One group as a Lua table, with fg, bg and sp naming palette roles. */
 function luaGroup(group: NeovimGroup): string {

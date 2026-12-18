@@ -155,7 +155,7 @@
   --kings-red-800: #860005;
   --kings-red-900: #610003;
   --kings-red-950: #430001;
-  --kings-selection: color-mix(in oklab, var(--kings-cobalt-500) 28%, transparent);
+  --kings-selection: color-mix(in oklab, var(--kings-cobalt-700) 42%, transparent);
   --kings-success: var(--kings-green-400);
   --kings-success-tint: color-mix(in oklab, var(--kings-green-500) 16%, transparent);
   --kings-surface: var(--kings-neutral-900);
@@ -267,7 +267,7 @@
   /* Cobalt as text or icon on any ground. */
   --kings-primary-text: var(--kings-cobalt-700);
   /* Text and list selection wash. */
-  --kings-selection: color-mix(in oklab, var(--kings-cobalt-500) 20%, transparent);
+  --kings-selection: color-mix(in oklab, var(--kings-cobalt-200) 70%, transparent);
   /* Success text and icons; always with a word or icon. */
   --kings-success: var(--kings-green-700);
   /* Success callout and badge background. */
@@ -394,7 +394,7 @@
     /* Cobalt as text or icon on any ground. */
     --kings-primary-text: var(--kings-cobalt-700);
     /* Text and list selection wash. */
-    --kings-selection: color-mix(in oklab, var(--kings-cobalt-500) 20%, transparent);
+    --kings-selection: color-mix(in oklab, var(--kings-cobalt-200) 70%, transparent);
     /* Success text and icons; always with a word or icon. */
     --kings-success: var(--kings-green-700);
     /* Success callout and badge background. */

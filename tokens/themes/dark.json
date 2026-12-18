@@ -102,9 +102,9 @@
     },
     "selection": {
         "$type": "color",
-        "$value": "{cobalt.500}",
+        "$value": "{cobalt.700}",
         "$extensions": {
-            "dev.kings.alpha": 0.28
+            "dev.kings.alpha": 0.42
         },
         "$description": "Text and list selection wash."
     },

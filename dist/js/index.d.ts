@@ -201,17 +201,19 @@ interface ContrastRule {
   /** Minimum contrast ratio. */
   readonly minimum: number;
   readonly why: string;
+  /** The opaque ground a translucent background is laid over. Defaults to bg. */
+  readonly over?: TokenName;
 }
 interface ContrastResult extends ContrastRule {
   readonly ratio: number;
   readonly pass: boolean;
   readonly foregroundHex: Hex;
-  /** The background as it appears on screen, after compositing over bg. */
+  /** The background as it appears on screen, after compositing over its ground. */
   readonly backgroundHex: Hex;
 }
 /** The rules every theme must pass. `contrastRules` adds the ones that hold for a single theme. */
 export declare const CONTRAST_RULES: readonly ContrastRule[];
-/** Measure one rule against a resolved theme. Translucent backgrounds are composited over bg first. */
+/** Measure one rule against a resolved theme. A translucent background is composited over its ground (bg) first. */
 export declare function checkContrast(theme: ResolvedTheme, r: ContrastRule): ContrastResult;
 /** Every rule for one theme: the shared rules, plus the black or white ANSI slots that are text in it. */
 export declare function contrastRules(name: ThemeName): readonly ContrastRule[];

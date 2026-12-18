@@ -10,6 +10,8 @@ import {
     NEOVIM_ROLES,
     NEOVIM_TERMINAL,
     groupRoles,
+    luaKey,
+    luaString,
     neovimContrastFailures,
     neovimFiles,
     neovimPalette,
@@ -91,6 +93,42 @@ describe.each(THEMES)('%s Neovim palette', (name) => {
             expect.stringMatching(/^Normal: text on bg is 1\.00:1, needs 4\.5:1$/),
         );
     });
+
+    it('reports buffer text that a background-only group makes unreadable', () => {
+        const flat = { ...palette, 'success-tint': palette['syntax.comment'] };
+        expect(neovimContrastFailures(flat)).toContainEqual(
+            expect.stringMatching(/^DiffAdd: syntax\.comment on success-tint is 1\.00:1, needs 4\.5:1$/),
+        );
+    });
+
+    it('reports a group that sets no background when the selection hides it', () => {
+        const flat = { ...palette, selection: palette['syntax.keyword'] };
+        expect(neovimContrastFailures(flat)).toContainEqual(
+            expect.stringMatching(/^Statement: syntax\.keyword on selection is 1\.00:1, needs 4\.5:1$/),
+        );
+    });
+
+    it('keeps the search match the cursor lands on off the cursor colour', () => {
+        const cursor = composite(theme['terminal.cursor'].hex, theme.bg.hex);
+        for (const groupName of ['CurSearch', 'Substitute']) {
+            const group = NEOVIM_GROUPS[groupName];
+            if (group === undefined || 'link' in group || group.bg === undefined)
+                throw new Error(`${groupName}: no bg`);
+            expect(palette[group.bg], groupName).not.toBe(cursor);
+        }
+    });
+});
+
+describe('Lua writer', () => {
+    it('brackets keys that are Lua keywords or not plain names', () => {
+        expect(luaKey('Normal')).toBe('Normal');
+        expect(luaKey('end')).toBe("['end']");
+        expect(luaKey('@lsp.type.class')).toBe("['@lsp.type.class']");
+    });
+
+    it('escapes quotes, backslashes and line breaks in strings', () => {
+        expect(luaString("it's a \\ path\n")).toBe("'it\\'s a \\\\ path\\n'");
+    });
 });
 
 /** Neovim on PATH. CI installs it; elsewhere the headless tests skip when it is missing. */
@@ -107,15 +145,24 @@ interface Dump {
     terminal: string[];
 }
 
+/** Lua that puts the repository (KINGS_ROOT) first on 'runtimepath', whatever characters its path holds. */
+const PREPEND_ROOT = String.raw`vim.o.runtimepath = vim.env.KINGS_ROOT:gsub(',', '\\,') .. ',' .. vim.o.runtimepath`;
+
 /** Load the colorscheme headless, starting in `first` and switching 'background' to `background`. */
 function load(first: ThemeName, background: ThemeName, transparent: boolean): Dump {
     const run = spawnSync(
         'nvim',
-        ['--headless', '--clean', '--cmd', `set rtp^=${root}`, '-l', 'test/neovim/dump.lua'],
+        // Prepend through Lua, not `set rtp^=`: an Ex command ends the path at a space. Commas separate 'runtimepath'
+        // entries, so one inside the path is escaped.
+        ['--headless', '--clean', '--cmd', `lua ${PREPEND_ROOT}`, '-l', 'test/neovim/dump.lua'],
         {
             cwd: root,
             encoding: 'utf8',
-            env: { ...process.env, KINGS_TEST: JSON.stringify({ first, background, transparent }) },
+            env: {
+                ...process.env,
+                KINGS_ROOT: root,
+                KINGS_TEST: JSON.stringify({ first, background, transparent }),
+            },
             timeout: 20_000,
         },
     );

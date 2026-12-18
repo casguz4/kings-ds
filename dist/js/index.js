@@ -30,11 +30,12 @@ function contrast(foreground, background) {
 const TEXT_MINIMUM = 4.5;
 /** WCAG AA for non-text UI and large text. */
 const UI_MINIMUM = 3;
-const rule = (foreground, background, minimum, why) => ({
+const rule = (foreground, background, minimum, why, over) => ({
 	foreground,
 	background,
 	minimum,
-	why
+	why,
+	...over === void 0 ? {} : { over }
 });
 const readable = [
 	"text",
@@ -103,7 +104,8 @@ const CONTRAST_RULES = [
 	...readable.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, "text on a ground"))),
 	...syntax.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, "code on a ground"))),
 	...statuses.map((s) => rule(s, `${s}-tint`, TEXT_MINIMUM, "status text on its tint (over bg)")),
-	rule("text", "selection", TEXT_MINIMUM, "text on selection (over bg)"),
+	...grounds.map((ground) => rule("text", "selection", TEXT_MINIMUM, `text on selection (over ${ground})`, ground)),
+	...syntax.flatMap((fg) => grounds.map((ground) => rule(fg, "selection", TEXT_MINIMUM, `code on selection (over ${ground})`, ground))),
 	rule("on-primary", "primary", TEXT_MINIMUM, "label on primary"),
 	rule("on-primary", "primary-hover", TEXT_MINIMUM, "label on primary hover"),
 	rule("on-accent", "accent", TEXT_MINIMUM, "label on accent"),
@@ -118,10 +120,10 @@ const CONTRAST_RULES = [
 	rule("terminal.cursor", "terminal.background", 3, "cursor visible"),
 	rule("terminal.cursor-text", "terminal.cursor", TEXT_MINIMUM, "character under cursor")
 ];
-/** Measure one rule against a resolved theme. Translucent backgrounds are composited over bg first. */
+/** Measure one rule against a resolved theme. A translucent background is composited over its ground (bg) first. */
 function checkContrast(theme, r) {
 	const foregroundHex = theme[r.foreground].hex;
-	const backgroundHex = composite(theme[r.background].hex, theme.bg.hex);
+	const backgroundHex = composite(theme[r.background].hex, theme[r.over ?? "bg"].hex);
 	const ratio = contrast(foregroundHex, backgroundHex);
 	return {
 		...r,
@@ -2473,13 +2475,13 @@ const PERMUTATIONS = {
 			"$value": {
 				"colorSpace": "oklch",
 				"components": [
-					.65,
-					.186,
+					.47,
+					.21,
 					265
 				],
 				"alpha": 1
 			},
-			"$extensions": { "dev.kings.alpha": .32 }
+			"$extensions": { "dev.kings.alpha": .42 }
 		},
 		"success": {
 			"$type": "color",
@@ -4409,13 +4411,13 @@ const PERMUTATIONS = {
 			"$value": {
 				"colorSpace": "oklch",
 				"components": [
-					.65,
-					.186,
+					.89,
+					.053,
 					265
 				],
 				"alpha": 1
 			},
-			"$extensions": { "dev.kings.alpha": .2 }
+			"$extensions": { "dev.kings.alpha": .7 }
 		},
 		"success": {
 			"$type": "color",

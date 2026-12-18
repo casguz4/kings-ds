@@ -14,21 +14,30 @@ export interface ContrastRule {
     /** Minimum contrast ratio. */
     readonly minimum: number;
     readonly why: string;
+    /** The opaque ground a translucent background is laid over. Defaults to bg. */
+    readonly over?: TokenName;
 }
 
 export interface ContrastResult extends ContrastRule {
     readonly ratio: number;
     readonly pass: boolean;
     readonly foregroundHex: Hex;
-    /** The background as it appears on screen, after compositing over bg. */
+    /** The background as it appears on screen, after compositing over its ground. */
     readonly backgroundHex: Hex;
 }
 
-const rule = (foreground: TokenName, background: TokenName, minimum: number, why: string): ContrastRule => ({
+const rule = (
+    foreground: TokenName,
+    background: TokenName,
+    minimum: number,
+    why: string,
+    over?: TokenName,
+): ContrastRule => ({
     foreground,
     background,
     minimum,
     why,
+    ...(over === undefined ? {} : { over }),
 });
 
 const readable = [
@@ -89,7 +98,11 @@ export const CONTRAST_RULES: readonly ContrastRule[] = [
     ...readable.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, 'text on a ground'))),
     ...syntax.flatMap((fg) => grounds.map((bg) => rule(fg, bg, TEXT_MINIMUM, 'code on a ground'))),
     ...statuses.map((s) => rule(s, `${s}-tint`, TEXT_MINIMUM, 'status text on its tint (over bg)')),
-    rule('text', 'selection', TEXT_MINIMUM, 'text on selection (over bg)'),
+    // The selection wash tints whatever ground the text sits on, so check it over each of them.
+    ...grounds.map((ground) => rule('text', 'selection', TEXT_MINIMUM, `text on selection (over ${ground})`, ground)),
+    ...syntax.flatMap((fg) =>
+        grounds.map((ground) => rule(fg, 'selection', TEXT_MINIMUM, `code on selection (over ${ground})`, ground)),
+    ),
     rule('on-primary', 'primary', TEXT_MINIMUM, 'label on primary'),
     rule('on-primary', 'primary-hover', TEXT_MINIMUM, 'label on primary hover'),
     rule('on-accent', 'accent', TEXT_MINIMUM, 'label on accent'),
@@ -105,10 +118,10 @@ export const CONTRAST_RULES: readonly ContrastRule[] = [
     rule('terminal.cursor-text', 'terminal.cursor', TEXT_MINIMUM, 'character under cursor'),
 ];
 
-/** Measure one rule against a resolved theme. Translucent backgrounds are composited over bg first. */
+/** Measure one rule against a resolved theme. A translucent background is composited over its ground (bg) first. */
 export function checkContrast(theme: ResolvedTheme, r: ContrastRule): ContrastResult {
     const foregroundHex = theme[r.foreground].hex;
-    const backgroundHex = composite(theme[r.background].hex, theme.bg.hex);
+    const backgroundHex = composite(theme[r.background].hex, theme[r.over ?? 'bg'].hex);
     const ratio = contrast(foregroundHex, backgroundHex);
     return { ...r, ratio, pass: ratio >= r.minimum, foregroundHex, backgroundHex };
 }

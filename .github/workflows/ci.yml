@@ -28,9 +28,27 @@ jobs:
             - name: Committed outputs are up to date
               # --intent-to-add makes new, uncommitted outputs show up in the diff too.
               run: |
-                  git add --intent-to-add -- dist src/generated
-                  git diff --exit-code -- dist src/generated
+                  git add --intent-to-add -- dist src/generated colors lua
+                  git diff --exit-code -- dist src/generated colors lua
+            - name: Install Neovim
+              # test/neovim.test.ts loads the colorscheme headless, and fails in CI without nvim.
+              uses: rhysd/action-setup-vim@v1
+              with:
+                  neovim: true
+                  version: stable
             - name: Lint, format, typecheck and test
               run: pnpm check
             - name: Preview builds
               run: pnpm build:preview
+
+    lua:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - name: StyLua
+              uses: JohnnyMorganz/stylua-action@v4
+              with:
+                  token: ${{ secrets.GITHUB_TOKEN }}
+                  # The version casguz4/kickstart.nvim pins, so both repos format Lua the same way.
+                  version: 2.3.1
+                  args: --check .

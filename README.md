@@ -4,10 +4,12 @@ One set of design tokens for the terminal (Ghostty), the editor (Neovim) and the
 
 ## Use it
 
-Nothing is published to a registry. Install from GitHub:
+Nothing is published to a registry. Each release is a git tag, and every install below pins the current one, `v0.1.0`. To move to a later release, change the tag in each place. The repository is private, so every install needs your GitHub access: an SSH key, or HTTPS through `gh auth login` and `gh auth setup-git`.
+
+### CSS and the library
 
 ```sh
-pnpm add github:casguz4/kings-ds
+pnpm add github:casguz4/kings-ds#v0.1.0
 ```
 
 ```css
@@ -33,7 +35,15 @@ checkTheme(dark, 'dark').every((result) => result.pass); // true
 
 ### Ghostty
 
-Copy `dist/ghostty/kings-dark` and `dist/ghostty/kings-light` into `~/.config/ghostty/themes/`, then set the theme in your Ghostty config. Ghostty switches between the two as the OS goes light or dark.
+Copy the two theme files from the release into Ghostty's themes folder:
+
+```sh
+git clone --depth 1 --branch v0.1.0 https://github.com/casguz4/kings-ds.git
+mkdir -p ~/.config/ghostty/themes
+cp kings-ds/dist/ghostty/kings-dark kings-ds/dist/ghostty/kings-light ~/.config/ghostty/themes/
+```
+
+Then set the theme in your Ghostty config. Ghostty switches between the two as the OS goes light or dark.
 
 ```ini
 theme = light:kings-light,dark:kings-dark
@@ -46,6 +56,7 @@ The repository is also a Neovim plugin: `colors/kings.lua` and `lua/kings/`. Wit
 ```lua
 {
   'casguz4/kings-ds',
+  tag = 'v0.1.0',
   priority = 1000, -- load before every other plugin
   config = function()
     require('kings').setup { transparent = false }
@@ -94,10 +105,20 @@ The Neovim tests load the colorscheme in headless Neovim when `nvim` is on your 
 
 Text roles need 4.5:1 on every ground, and borders, focus rings and the cursor need 3:1. In the terminal, orange appears only as the cursor.
 
+## Release
+
+A pull request that changes what ships adds a changeset: run `pnpm changeset`, pick the bump and write the line for the changelog. To cut a release, run `pnpm release:version` on a branch, which bumps `package.json` and writes `CHANGELOG.md` from the changesets, and merge that pull request. Then tag the merge on main and push the tag:
+
+```sh
+git switch main && git pull
+pnpm release:tag           # creates vX.Y.Z from package.json
+git push --follow-tags
+```
+
 ## Roadmap
 
 1. Palette and preview (done)
 2. Build core, CSS output, CI check (done)
 3. Ghostty themes (done)
-4. Neovim colorscheme (this release)
-5. v0.1.0
+4. Neovim colorscheme (done)
+5. v0.1.0 (this release)

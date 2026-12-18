@@ -1,6 +1,6 @@
 {
     "name": "kings-ds",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "private": true,
     "description": "Kings DS: one token source for Ghostty, Neovim and CSS.",
     "files": [
@@ -29,13 +29,17 @@
         "lint": "oxlint",
         "format": "oxfmt",
         "format:check": "oxfmt --check",
-        "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
+        "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+        "changeset": "changeset",
+        "release:version": "changeset version",
+        "release:tag": "changeset git-tag"
     },
     "dependencies": {
         "@terrazzo/token-types": "^2.10.0",
         "culori": "^4.0.2"
     },
     "devDependencies": {
+        "@changesets/cli": "^3.2.0",
         "@terrazzo/cli": "^2.10.0",
         "@terrazzo/parser": "^2.10.0",
         "@terrazzo/plugin-css": "^2.10.0",

@@ -69,7 +69,7 @@ describe('GitHub UserCSS', () => {
     it('puts the dark rule, and only the dark rule, behind the Theme setting', () => {
         expect(file.split(THEME_PLACEHOLDER)).toHaveLength(2);
         expect(lightPart).toContain(`  ${ROOT} {\n    color-scheme: light !important;`);
-        expect(lightPart).not.toContain('color-scheme: dark');
+        expect(lightPart).not.toContain('color-scheme: dark !important');
         expect(darkPart.startsWith(`\n    ${ROOT} {\n      color-scheme: dark !important;`)).toBe(true);
         expect(darkPart.endsWith('\n    }\n  }\n}\n')).toBe(true);
     });

@@ -1,6 +1,6 @@
 # Kings DS
 
-One set of design tokens for the terminal (Ghostty), the editor (Neovim) and the web (CSS). The palette comes from a kingfisher: cobalt leads, orange accents, and the neutrals run from the wing's brown-violet to the throat's cream.
+One set of design tokens for the terminal (Ghostty), the editor (Neovim), the web (CSS) and GitHub in your browser (Stylus). The palette comes from a kingfisher: cobalt leads, orange accents, and the neutrals run from the wing's brown-violet to the throat's cream.
 
 ## Use it
 
@@ -69,6 +69,18 @@ It follows `'background'`. Neovim 0.10 and later set that from the terminal at s
 
 The highlight groups cover the editor UI, Treesitter, LSP semantic tokens and diagnostics, plus gitsigns, which-key, fzf-lua, blink.cmp, mini.statusline, neo-tree, indent-blankline, dashboard, nvim-dap-ui, lazy.nvim, mason and git conflict markers. bufferline and todo-comments take their colours from those groups. Every group names theme roles, never a hex, so a token edit reaches Neovim on the next build.
 
+### Stylus for GitHub
+
+`dist/stylus/kings-github.user.css` paints GitHub in Kings. It sets GitHub's own colour variables rather than restyling the page, so it keeps working when GitHub changes its markup. Each release has the file attached. With the [Stylus](https://github.com/openstyles/stylus) extension installed, open the latest release's copy and press Install:
+
+```text
+https://github.com/casguz4/kings-ds/releases/latest/download/kings-github.user.css
+```
+
+Stylus checks that link for updates and offers one when a release raises the version. The link needs the repository to be public, and a release made after v0.1.0, the first with the file attached. From a private clone, paste the file into a new style in Stylus instead, which then doesn't update itself.
+
+The style's Theme setting in Stylus is System by default, which follows the OS like the CSS, or Dark or Light to force one. Set GitHub's own appearance to sync with system too, so the images and icons GitHub picks for each theme match. The style replaces whichever GitHub theme is set, its colourblind and high-contrast themes included, everywhere but the theme previews in GitHub's settings.
+
 ## Layout
 
 | Path                                    | What it is                                                                                                    |
@@ -79,6 +91,7 @@ The highlight groups cover the editor UI, Treesitter, LSP semantic tokens and di
 | `terrazzo.config.ts`                    | [Terrazzo](https://terrazzo.app) build: CSS variables, typed token data, the Ghostty themes and Neovim.       |
 | `plugins/ghostty.ts`                    | Terrazzo plugin that writes the Ghostty themes and stops the build if a terminal colour misses its contrast.  |
 | `plugins/neovim.ts`                     | Terrazzo plugin that writes the Neovim colorscheme: every highlight group as theme roles, contrast-checked.   |
+| `plugins/stylus.ts`                     | Terrazzo plugin that writes the Stylus style for GitHub: theme roles on Primer variables, contrast-checked.   |
 | `colors/`, `lua/kings/`                 | The Neovim colorscheme, generated. Committed at the root, where lazy.nvim and Neovim look for it.             |
 | `src/`                                  | The library: resolved themes and the contrast rules. Colour maths is [culori](https://culorijs.org).          |
 | `test/`                                 | Vitest. Every contrast rule is a test case in both themes.                                                    |
@@ -107,7 +120,7 @@ Text roles need 4.5:1 on every ground, and borders, focus rings and the cursor n
 
 ## Release
 
-A pull request that changes what ships adds a changeset: run `pnpm changeset`, pick the bump and write the line for the changelog. To cut a release, run `pnpm release:version` on a branch, which bumps `package.json` and writes `CHANGELOG.md` from the changesets, and merge that pull request. Then tag the merge on main and push the tag:
+A pull request that changes what ships adds a changeset: run `pnpm changeset`, pick the bump and write the line for the changelog. To cut a release, run `pnpm release:version` on a branch, which bumps `package.json`, writes `CHANGELOG.md` from the changesets and rebuilds, so the Stylus style carries the new version, and merge that pull request. Then tag the merge on main and push the tag, and publish a GitHub release for it. Publishing attaches the Stylus style to the release (`.github/workflows/release.yml`):
 
 ```sh
 git switch main && git pull
@@ -121,4 +134,5 @@ git push --follow-tags
 2. Build core, CSS output, CI check (done)
 3. Ghostty themes (done)
 4. Neovim colorscheme (done)
-5. v0.1.0 (this release)
+5. v0.1.0 (done)
+6. Stylus UserCSS for GitHub (next release)

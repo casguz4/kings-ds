@@ -1,0 +1,23 @@
+name: Release
+
+# Attach the Stylus style to each published release. Its @updateURL points at the latest release's copy, so Stylus
+# only offers colours that shipped under a version.
+on:
+    release:
+        types: [published]
+
+permissions:
+    contents: write
+
+jobs:
+    stylus:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.release.tag_name }}
+            - name: Attach dist/stylus/kings-github.user.css
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.event.release.tag_name }}
+              run: gh release upload "$TAG" dist/stylus/kings-github.user.css --clobber

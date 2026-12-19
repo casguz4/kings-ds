@@ -1,5 +1,11 @@
 # kings-ds
 
+## 0.2.0
+
+### Minor Changes
+
+- Add a Stylus UserCSS style that paints GitHub in Kings, light and dark, from GitHub's own colour variables.
+
 ## 0.1.0
 
 ### Minor Changes

@@ -4,12 +4,12 @@ One set of design tokens for the terminal (Ghostty), the editor (Neovim), the we
 
 ## Use it
 
-Nothing is published to a registry. Each release is a git tag, and every install below pins the current one, `v0.1.0`. To move to a later release, change the tag in each place. The repository is private, so every install needs your GitHub access: an SSH key, or HTTPS through `gh auth login` and `gh auth setup-git`.
+Nothing is published to a registry. Each release is a git tag, and every install below pins the current one, `v0.2.0`. To move to a later release, change the tag in each place. The repository is public, so no install needs GitHub access.
 
 ### CSS and the library
 
 ```sh
-pnpm add github:casguz4/kings-ds#v0.1.0
+pnpm add github:casguz4/kings-ds#v0.2.0
 ```
 
 ```css
@@ -38,7 +38,7 @@ checkTheme(dark, 'dark').every((result) => result.pass); // true
 Copy the two theme files from the release into Ghostty's themes folder:
 
 ```sh
-git clone --depth 1 --branch v0.1.0 https://github.com/casguz4/kings-ds.git
+git clone --depth 1 --branch v0.2.0 https://github.com/casguz4/kings-ds.git
 mkdir -p ~/.config/ghostty/themes
 cp kings-ds/dist/ghostty/kings-dark kings-ds/dist/ghostty/kings-light ~/.config/ghostty/themes/
 ```
@@ -102,7 +102,7 @@ The repository is also a Neovim plugin: `colors/kings.lua` and `lua/kings/`. Wit
 ```lua
 {
   'casguz4/kings-ds',
-  tag = 'v0.1.0',
+  tag = 'v0.2.0',
   priority = 1000, -- load before every other plugin
   config = function()
     require('kings').setup { transparent = false }
@@ -123,7 +123,7 @@ The highlight groups cover the editor UI, Treesitter, LSP semantic tokens and di
 https://github.com/casguz4/kings-ds/releases/latest/download/kings-github.user.css
 ```
 
-Stylus checks that link for updates and offers one when a release raises the version. The link needs the repository to be public, and a release made after v0.1.0, the first with the file attached. From a private clone, paste the file into a new style in Stylus instead, which then doesn't update itself.
+Stylus checks that link for updates and offers one when a release raises the version. v0.2.0 is the first release with the file attached.
 
 The style's Theme setting in Stylus is System by default, which follows the OS like the CSS, or Dark or Light to force one. Set GitHub's own appearance to sync with system too, so the images and icons GitHub picks for each theme match. The style replaces whichever GitHub theme is set, its colourblind and high-contrast themes included, everywhere but the theme previews in GitHub's settings.
 
@@ -181,4 +181,4 @@ git push --follow-tags
 3. Ghostty themes (done)
 4. Neovim colorscheme (done)
 5. v0.1.0 (done)
-6. Stylus UserCSS for GitHub (next release)
+6. Stylus UserCSS for GitHub (v0.2.0)

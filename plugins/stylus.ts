@@ -35,9 +35,12 @@ export const GITHUB_VARIABLES = {
     '--fgColor-attention': 'warning',
     '--fgColor-danger': 'danger',
     '--fgColor-closed': 'danger',
+    '--button-danger-fgColor-rest': 'danger',
+    '--button-danger-iconColor-rest': 'danger',
     '--fgColor-done': 'highlight',
     '--fgColor-sponsors': 'highlight',
     '--fgColor-severe': 'accent-text',
+    '--fgColor-neutral': 'text-muted',
     '--header-fgColor-default': 'text',
     '--header-fgColor-logo': 'text',
     '--button-default-fgColor-rest': 'text',
@@ -50,12 +53,34 @@ export const GITHUB_VARIABLES = {
     '--bgColor-danger-emphasis': 'danger',
     '--bgColor-closed-emphasis': 'danger',
     '--bgColor-done-emphasis': 'highlight',
+    '--bgColor-severe-emphasis': 'accent-text',
+    '--bgColor-sponsors-emphasis': 'highlight',
+    '--bgColor-upsell-emphasis': 'highlight',
+    '--bgColor-neutral-emphasis': 'text-subtle',
+    '--bgColor-draft-emphasis': 'text-subtle',
+    '--bgColor-emphasis': 'text',
     '--button-primary-bgColor-rest': 'primary',
     '--button-primary-bgColor-hover': 'primary-hover',
     '--button-primary-bgColor-active': 'primary-hover',
     '--button-primary-borderColor-rest': 'primary',
+    '--button-primary-borderColor-hover': 'primary-hover',
+    '--button-primary-borderColor-active': 'primary-hover',
     '--button-primary-fgColor-rest': 'on-primary',
     '--button-primary-iconColor-rest': 'on-primary',
+    '--button-danger-bgColor-hover': 'danger',
+    '--button-danger-bgColor-active': 'danger',
+    '--button-danger-borderColor-hover': 'danger',
+    '--button-danger-borderColor-active': 'danger',
+    '--button-danger-fgColor-hover': 'on-primary',
+    '--button-danger-fgColor-active': 'on-primary',
+    '--button-danger-iconColor-hover': 'on-primary',
+    // Disabled controls: text-disabled is exempt from contrast minimums, like any disabled label
+    '--button-primary-bgColor-disabled': 'border',
+    '--button-primary-borderColor-disabled': 'border',
+    '--button-primary-fgColor-disabled': 'text-disabled',
+    '--button-primary-iconColor-disabled': 'text-disabled',
+    '--button-danger-fgColor-disabled': 'text-disabled',
+    '--button-danger-iconColor-disabled': 'text-disabled',
     // Tints and the selection wash
     '--bgColor-accent-muted': 'info-tint',
     '--bgColor-success-muted': 'success-tint',
@@ -63,6 +88,7 @@ export const GITHUB_VARIABLES = {
     '--bgColor-attention-muted': 'warning-tint',
     '--bgColor-danger-muted': 'danger-tint',
     '--bgColor-closed-muted': 'danger-tint',
+    '--bgColor-neutral-muted': 'bg-sunken',
     '--selection-bgColor': 'selection',
     // Edges
     '--borderColor-default': 'border',
@@ -73,6 +99,8 @@ export const GITHUB_VARIABLES = {
     '--borderColor-attention-emphasis': 'warning',
     '--borderColor-danger-emphasis': 'danger',
     '--borderColor-done-emphasis': 'highlight',
+    '--borderColor-neutral-emphasis': 'border-strong',
+    '--borderColor-neutral-muted': 'border',
     '--control-borderColor-rest': 'border-strong',
     '--button-default-borderColor-rest': 'border',
     '--header-borderColor-divider': 'border',
@@ -115,8 +143,9 @@ export type GithubToken = (typeof GITHUB_VARIABLES)[GithubVariable];
 export type StylusColor = (token: GithubToken) => Hex;
 
 /**
- * Fills GitHub writes `--fgColor-onEmphasis` on: primary buttons, state badges (open, merged, closed), counters and
- * labels. Kings sets that text to on-primary, so on-primary must read on every one of them.
+ * Fills GitHub writes `--fgColor-onEmphasis` on: primary and danger buttons, state badges (open, draft, merged,
+ * closed), counters, tooltips and labels. Kings sets that text to on-primary, so on-primary must read on every one.
+ * test/stylus.test.ts checks this list holds the role of every `-emphasis` fill in GITHUB_VARIABLES.
  */
 export const EMPHASIS_FILLS = [
     'primary',
@@ -125,13 +154,20 @@ export const EMPHASIS_FILLS = [
     'warning',
     'danger',
     'highlight',
+    'accent-text',
+    'text-subtle',
+    'text',
 ] as const satisfies readonly GithubToken[];
 
 /** The file Stylus installs, under dist/stylus. */
 export const GITHUB_FILE = 'kings-github.user.css';
 
-/** Where Stylus checks for a newer @version: the file on main. */
-export const UPDATE_URL = `https://raw.githubusercontent.com/casguz4/kings-ds/main/dist/stylus/${GITHUB_FILE}`;
+/**
+ * Where Stylus installs from and checks for a newer @version: the file attached to the latest release, by
+ * .github/workflows/release.yml. A colour merged to main between releases reaches nobody until it ships under a new
+ * version, so one @version always means one set of colours.
+ */
+export const UPDATE_URL = `https://github.com/casguz4/kings-ds/releases/latest/download/${GITHUB_FILE}`;
 
 /**
  * The Theme setting in Stylus, as the media query the dark block sits in. The light block always applies and the dark
@@ -143,6 +179,9 @@ export const THEME_OPTIONS = {
     Dark: 'all',
     Light: 'not all',
 } as const;
+
+/** The element GitHub sets its theme variables on for the whole page. */
+export const ROOT = 'html[data-color-mode]';
 
 /** The placeholder Stylus replaces with the chosen Theme option. */
 export const THEME_PLACEHOLDER = '/*[[theme]]*/';
@@ -160,14 +199,17 @@ export function stylusContrastFailures(color: StylusColor): string[] {
     });
 }
 
-/** One theme's variables as a rule on every element GitHub sets them on, indented by `by`. */
+/**
+ * One theme's variables on the page root, indented by `by`. A section GitHub renders in a fixed mode, such as the
+ * theme previews in its settings, sets its own variables on its own element and keeps GitHub's colours.
+ */
 function themeRule(theme: ThemeName, color: StylusColor, by: string): string {
     const declarations = variables.map(([variable, token]) => {
         const hex = color(token);
         if (!HEX.test(hex)) throw new Error(`${token}: CSS needs #rrggbb or #rrggbbaa, not ${hex}`);
         return `  ${variable}: ${hex} !important; /* ${token} */`;
     });
-    const lines = ['[data-color-mode] {', `  color-scheme: ${theme} !important;`, ...declarations, '}'];
+    const lines = [`${ROOT} {`, `  color-scheme: ${theme} !important;`, ...declarations, '}'];
     return lines.map((line) => `${by}${line}`).join('\n');
 }
 

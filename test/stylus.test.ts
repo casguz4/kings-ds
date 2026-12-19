@@ -7,6 +7,7 @@ import {
     EMPHASIS_FILLS,
     GITHUB_FILE,
     GITHUB_VARIABLES,
+    ROOT,
     THEME_OPTIONS,
     THEME_PLACEHOLDER,
     UPDATE_URL,
@@ -46,10 +47,15 @@ describe('GitHub UserCSS', () => {
         expect(meta('@version')).toBe(packageJson.version);
     });
 
-    it('updates from its own path on main', () => {
+    it('updates from the file attached to the latest release', () => {
         expect(meta('@updateURL')).toBe(UPDATE_URL);
-        expect(UPDATE_URL.endsWith(`/main/dist/stylus/${GITHUB_FILE}`)).toBe(true);
+        expect(UPDATE_URL.endsWith(`/releases/latest/download/${GITHUB_FILE}`)).toBe(true);
         expect(GITHUB_FILE).toMatch(/\.user\.css$/);
+    });
+
+    it('has the release workflow attach the file it installs from', () => {
+        const workflow = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
+        expect(workflow).toContain(`dist/stylus/${GITHUB_FILE}`);
     });
 
     it('offers System, Dark and Light, with System the default', () => {
@@ -62,7 +68,27 @@ describe('GitHub UserCSS', () => {
 
     it('puts the dark rule, and only the dark rule, behind the Theme setting', () => {
         expect(file.split(THEME_PLACEHOLDER)).toHaveLength(2);
-        expect(darkPart).not.toBe('');
+        expect(lightPart).toContain(`  ${ROOT} {\n    color-scheme: light !important;`);
+        expect(lightPart).not.toContain('color-scheme: dark');
+        expect(darkPart.startsWith(`\n    ${ROOT} {\n      color-scheme: dark !important;`)).toBe(true);
+        expect(darkPart.endsWith('\n    }\n  }\n}\n')).toBe(true);
+    });
+
+    it('paints the page root only, so sections GitHub fixes to one mode keep their own colours', () => {
+        expect(file.match(/^ *\S.*\{$/gm)).toEqual([
+            '@-moz-document domain("github.com") {',
+            `  ${ROOT} {`,
+            `  @media ${THEME_PLACEHOLDER} {`,
+            `    ${ROOT} {`,
+        ]);
+    });
+
+    it('checks on-primary on every emphasis fill it sets', () => {
+        const fills = Object.entries(GITHUB_VARIABLES)
+            .filter(([variable]) => /^--bgColor-(?:[a-z]+-)?emphasis$/.test(variable))
+            .map(([, token]) => token);
+        expect(fills.length).toBeGreaterThan(0);
+        expect(EMPHASIS_FILLS).toEqual(expect.arrayContaining(fills));
     });
 
     it('applies on GitHub only', () => {

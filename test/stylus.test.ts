@@ -73,6 +73,8 @@ describe('GitHub UserCSS', () => {
 describe.each(THEMES)('%s GitHub colours', (name) => {
     const theme = resolveTheme(name);
     const color = colorOf(name);
+    /** The theme with on-primary painted in the primary fill, which no contrast rule can pass. */
+    const flat: StylusColor = (token) => color(token === 'on-primary' ? EMPHASIS_FILLS[0] : token);
 
     it('sets every Primer variable to the library hex', () => {
         expect(declarations(parts[name])).toEqual([
@@ -86,7 +88,6 @@ describe.each(THEMES)('%s GitHub colours', (name) => {
     });
 
     it('reports a fill that on-primary misses', () => {
-        const flat: StylusColor = (token) => color(token === 'on-primary' ? EMPHASIS_FILLS[0] : token);
         expect(stylusContrastFailures(flat)).toContainEqual(expect.stringMatching(/^on-primary on primary is 1\.00:1/));
     });
 });

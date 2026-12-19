@@ -49,6 +49,52 @@ Then set the theme in your Ghostty config. Ghostty switches between the two as t
 theme = light:kings-light,dark:kings-dark
 ```
 
+### Terminal tools
+
+Tools that colour their output with the terminal's 16 colours take Kings from Ghostty, and switch with it when the OS goes light or dark. The themes set only those 16, so a 256-colour number or a hex code in a tool's config paints outside Kings. Each tool below needs one setting at most.
+
+**bat**: in the file that `bat --config-file` names.
+
+```sh
+--theme=ansi
+```
+
+**delta**: in `~/.gitconfig`. delta doesn't read bat's config file, so it needs its own line.
+
+```ini
+[delta]
+    syntax-theme = ansi
+```
+
+The `ansi` theme colours code with the 8 base colours only, so it shows fewer shades than a full-colour theme, but it changes with the terminal. delta still shades added and removed lines with its own backgrounds; `plus-style = green` and `minus-style = red` colour their text from the terminal instead, in place of syntax colours.
+
+**fzf**: on a 256-colour terminal, its default scheme uses 256-colour numbers. Add `--color=16` to `FZF_DEFAULT_OPTS`:
+
+```sh
+export FZF_DEFAULT_OPTS='--color=16'
+```
+
+**lazygit**: the theme uses named colours already, but the selected line sits on blue, and Kings' dark blue is too light behind text (about 2:1). In lazygit's `config.yml`:
+
+```yaml
+gui:
+    theme:
+        selectedLineBgColor: [reverse]
+```
+
+**starship**: most modules use named colours. A few default to a 256-colour number or a hex code, among them `c`, `package`, `php`, `swift` and `terraform`. Give the ones your prompt shows a named colour in `starship.toml`, and skip presets that set hex colours:
+
+```toml
+[package]
+style = 'bold yellow'
+```
+
+**tmux**: from 3.8, tmux paints its status line and menus with its own light and dark colours on a 256-colour terminal. In `~/.tmux.conf`, go back to the terminal's:
+
+```sh
+set -s theme terminal
+```
+
 ### Neovim
 
 The repository is also a Neovim plugin: `colors/kings.lua` and `lua/kings/`. With lazy.nvim, as in kickstart.nvim:

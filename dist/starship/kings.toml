@@ -1,0 +1,96 @@
+# Kings DS for Starship. Generated from the kings-ds tokens: edit tokens/, not this file.
+# Colours are Kings roles, and each role is an ANSI name, so the prompt follows Ghostty's kings-dark and
+# kings-light. The layout is Starship's own: the details on one line, the prompt character on the next.
+"$schema" = 'https://starship.rs/config-schema.json'
+palette = 'kings'
+
+[palettes.kings]
+primary = 'blue'
+highlight = 'purple'
+success = 'green'
+warning = 'yellow'
+danger = 'red'
+info = 'cyan'
+
+[character]
+success_symbol = '[❯](bold success)'
+error_symbol = '[❯](bold danger)'
+vimcmd_symbol = '[❮](bold success)'
+vimcmd_visual_symbol = '[❮](bold warning)'
+vimcmd_replace_symbol = '[❮](bold highlight)'
+vimcmd_replace_one_symbol = '[❮](bold highlight)'
+
+[directory]
+style = 'bold primary'
+read_only_style = 'danger'
+
+[git_branch]
+style = 'bold highlight'
+
+[git_commit]
+style = 'bold success'
+
+[git_state]
+style = 'bold warning'
+
+[git_status]
+style = 'bold danger'
+
+[cmd_duration]
+style = 'bold warning'
+
+[jobs]
+style = 'bold primary'
+
+[status]
+style = 'bold danger'
+
+[username]
+style_user = 'bold warning'
+style_root = 'bold danger'
+
+[hostname]
+style = 'bold success'
+
+# Modules that default to a 256-colour number or a hex code.
+[c]
+style = 'bold success'
+
+[cpp]
+style = 'bold success'
+
+[gleam]
+style = 'bold highlight'
+
+[haxe]
+style = 'bold warning'
+
+[mojo]
+style = 'bold warning'
+
+[package]
+style = 'bold warning'
+
+[perl]
+style = 'bold success'
+
+[php]
+style = 'bold primary'
+
+[pulumi]
+style = 'bold highlight'
+
+[quarto]
+style = 'bold primary'
+
+[raku]
+style = 'bold success'
+
+[swift]
+style = 'bold warning'
+
+[terraform]
+style = 'bold highlight'
+
+[typst]
+style = 'bold info'

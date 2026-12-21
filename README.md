@@ -82,12 +82,13 @@ gui:
         selectedLineBgColor: [reverse]
 ```
 
-**starship**: most modules use named colours. A few default to a 256-colour number or a hex code, among them `c`, `package`, `php`, `swift` and `terraform`. Give the ones your prompt shows a named colour in `starship.toml`, and skip presets that set hex colours:
+**starship**: `dist/starship/kings.toml` is a whole Starship config in Kings roles. Its palette gives each role the ANSI colour Ghostty paints it with (`primary` is blue, `highlight` is magenta, and `success`, `warning`, `danger` and `info` are green, yellow, red and cyan), so the prompt switches with Ghostty and never uses the cursor's orange. It keeps Starship's own layout, the details on one line and `❯` on the next, green after success and red after an error, and gives a Kings role to every module that defaults to a 256-colour number or a hex code. Copy it from the clone above, or merge its tables into the `starship.toml` you have:
 
-```toml
-[package]
-style = 'bold yellow'
+```sh
+cp kings-ds/dist/starship/kings.toml ~/.config/starship.toml
 ```
+
+To colour a module of your own, name a role in its style, such as `style = 'bold info'`, and skip presets that set hex colours.
 
 **tmux**: from 3.8, tmux paints its status line and menus with its own light and dark colours on a 256-colour terminal. In `~/.tmux.conf`, go back to the terminal's:
 
@@ -138,6 +139,7 @@ The style's Theme setting in Stylus is System by default, which follows the OS l
 | `plugins/ghostty.ts`                    | Terrazzo plugin that writes the Ghostty themes and stops the build if a terminal colour misses its contrast.  |
 | `plugins/neovim.ts`                     | Terrazzo plugin that writes the Neovim colorscheme: every highlight group as theme roles, contrast-checked.   |
 | `plugins/stylus.ts`                     | Terrazzo plugin that writes the Stylus style for GitHub: theme roles on Primer variables, contrast-checked.   |
+| `plugins/starship.ts`                   | Terrazzo plugin that writes the Starship config: theme roles as the ANSI names Ghostty paints them with.      |
 | `colors/`, `lua/kings/`                 | The Neovim colorscheme, generated. Committed at the root, where lazy.nvim and Neovim look for it.             |
 | `src/`                                  | The library: resolved themes and the contrast rules. Colour maths is [culori](https://culorijs.org).          |
 | `test/`                                 | Vitest. Every contrast rule is a test case in both themes.                                                    |
@@ -182,3 +184,4 @@ git push --follow-tags
 4. Neovim colorscheme (done)
 5. v0.1.0 (done)
 6. Stylus UserCSS for GitHub (v0.2.0)
+7. Starship config (next release)

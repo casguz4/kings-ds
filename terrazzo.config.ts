@@ -88,7 +88,7 @@ export default defineConfig({
         neovim(),
         // Stylus UserCSS for GitHub, in dist/stylus: Kings roles on GitHub's own colour variables.
         stylus(),
-        // Starship prompt config, dist/starship/kings.toml: Kings roles as ANSI names, so it follows Ghostty.
+        // Starship prompt configs, dist/starship/kings-dark.toml and kings-light.toml: Kings roles as hex.
         starship(),
     ],
 });

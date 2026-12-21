@@ -2,4 +2,4 @@
 'kings-ds': minor
 ---
 
-Starship config, `dist/starship/kings.toml`: Kings roles as the ANSI colours Ghostty paints them with, so the prompt follows the light and dark themes.
+Starship configs, `dist/starship/kings-dark.toml` and `kings-light.toml`: Kings roles as each theme's hex, with orange accents on the prompt, every role checked at 4.5:1 on the terminal background.

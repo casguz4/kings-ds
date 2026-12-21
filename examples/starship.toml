@@ -11,15 +11,15 @@ $python$directory$git_branch$git_status$nodejs$golang$fill$status$cmd_duration
 $character"""
 
 [palettes.kings]
-primary = '#81a8ff'     # cobalt.400 (primary-text)
-accent = '#f58e02'      # orange.400 (accent / accent-text)
-highlight = '#2abfd4'   # cyan.400 (info); replaces pink so it isn't confused with orange
-success = '#58c66e'     # green.400
-warning = '#c4ab11'     # gold.400
-danger = '#ff7f71'      # red.400
-info = '#2abfd4'        # cyan.400
-foreground = '#f1ede0'  # neutral.100 (text)
-muted = '#aba39e'       # neutral.400 (text-subtle)
+primary = '#81a8ff' # cobalt.400 (primary-text)
+accent = '#f58e02' # orange.400 (accent / accent-text)
+highlight = '#2abfd4' # cyan.400 (info); replaces pink so it isn't confused with orange
+success = '#58c66e' # green.400
+warning = '#c4ab11' # gold.400
+danger = '#ff7f71' # red.400
+info = '#2abfd4' # cyan.400
+foreground = '#f1ede0' # neutral.100 (text)
+muted = '#aba39e' # neutral.400 (text-subtle)
 
 [character]
 success_symbol = '[⎩](muted)[⟩⟩⟩⟩⟩⟩ ](accent)'

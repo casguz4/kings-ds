@@ -4,6 +4,7 @@ import js from '@terrazzo/plugin-js';
 import type { TokenNormalized, TokenNormalizedSet } from '@terrazzo/token-types';
 import ghostty from './plugins/ghostty.ts';
 import neovim from './plugins/neovim.ts';
+import starship from './plugins/starship.ts';
 import stylus from './plugins/stylus.ts';
 import { oklch, toHex } from './src/color.ts';
 import { ALPHA_EXTENSION, PALETTE_FAMILIES, cssVariable } from './src/source.ts';
@@ -87,5 +88,7 @@ export default defineConfig({
         neovim(),
         // Stylus UserCSS for GitHub, in dist/stylus: Kings roles on GitHub's own colour variables.
         stylus(),
+        // Starship prompt configs, dist/starship/kings-dark.toml and kings-light.toml: Kings roles as hex.
+        starship(),
     ],
 });

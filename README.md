@@ -170,13 +170,12 @@ Text roles need 4.5:1 on every ground, and borders, focus rings and the cursor n
 
 ## Release
 
-A pull request that changes what ships adds a changeset: run `pnpm changeset`, pick the bump and write the line for the changelog. To cut a release, run `pnpm release:version` on a branch, which bumps `package.json`, writes `CHANGELOG.md` from the changesets and rebuilds, so the Stylus style carries the new version, and merge that pull request. Then tag the merge on main and push the tag, and publish a GitHub release for it. Publishing attaches the Stylus style to the release (`.github/workflows/release.yml`):
+A pull request that changes what ships adds a changeset: run `pnpm changeset`, pick the bump and write the line for the changelog. Releases run in CI (`.github/workflows/release.yml`), so nobody tags or publishes by hand:
 
-```sh
-git switch main && git pull
-pnpm release:tag           # creates vX.Y.Z from package.json
-git push --follow-tags
-```
+1. Each push to main with changesets waiting opens or updates the release pull request, "Release vX.Y.Z". It runs `pnpm release:prepare`, which bumps `package.json`, writes `CHANGELOG.md`, moves the README pins to the new version, rebuilds so the Stylus style carries it, and runs `pnpm check`.
+2. Merging that pull request is the release. The workflow tags the merge `vX.Y.Z`, creates the GitHub release with the changelog entry as its notes and attaches the Stylus style.
+
+The release pull request comes from the workflow token, so CI's own checks don't run on it; `pnpm release:prepare` runs the same checks before it opens. Actions must be allowed to create pull requests (Settings, Actions, General, Workflow permissions). A release published by hand still gets the Stylus style attached.
 
 ## Roadmap
 

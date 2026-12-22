@@ -1,17 +1,82 @@
 name: Release
 
-# Attach the Stylus style to each published release. Its @updateURL points at the latest release's copy, so Stylus
-# only offers colours that shipped under a version.
+# Every push to main runs Changesets. While changesets are waiting, it opens or updates the release pull request with
+# `pnpm release:prepare`. Merging that pull request leaves no changesets, so the next run tags the version, creates the
+# GitHub release with the changelog entry as its notes and attaches the Stylus style. Nothing goes to a registry.
 on:
+    push:
+        branches: [main]
+    # A release published by hand, not by the release job, still gets the Stylus style.
     release:
         types: [published]
 
 permissions:
-    contents: write
+    contents: read
+
+concurrency:
+    group: release
+    cancel-in-progress: false
 
 jobs:
-    stylus:
+    release:
+        if: github.event_name == 'push'
         runs-on: ubuntu-latest
+        permissions:
+            contents: write # push the release branch and the tag, create the release, attach the style
+            pull-requests: write # open, update and rename the release pull request
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - name: Install Neovim
+              # The workflow token pushes the release branch, and its pushes start no CI run on the pull request,
+              # so release:prepare runs pnpm check itself. test/neovim.test.ts needs nvim.
+              uses: rhysd/action-setup-vim@v1
+              with:
+                  neovim: true
+                  version: stable
+            - id: changesets
+              uses: changesets/action@v2
+              with:
+                  version-script: pnpm release:prepare
+                  # changeset git-tag writes the new tag to CHANGESETS_OUTPUT, which the action reads to push the
+                  # tag and create the release. A version that is already tagged is skipped, so a push to main with
+                  # nothing to release does nothing here.
+                  publish-script: pnpm release:tag
+                  commit-message: Release
+                  pr-title: Release
+            - name: Name the release pull request after its version
+              if: steps.changesets.outputs.pr-number != ''
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ steps.changesets.outputs.pr-number }}
+              run: |
+                  version=$(gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=changeset-release/main" \
+                      --jq '.content | @base64d | fromjson | .version')
+                  gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -f title="Release v$version" --silent
+            - name: Attach dist/stylus/kings-github.user.css
+              # Its @updateURL points at the latest release's copy, so Stylus only offers colours that shipped.
+              if: steps.changesets.outputs.published == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PUBLISHED: ${{ steps.changesets.outputs.published-packages }}
+              run: |
+                  version=$(jq -r '.[0].version' <<<"$PUBLISHED")
+                  gh release upload "v$version" dist/stylus/kings-github.user.css --clobber
+
+    # The release job creates its releases with the workflow token, which starts no workflow, so this only runs for
+    # a release published by hand.
+    stylus:
+        if: github.event_name == 'release'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
         steps:
             - uses: actions/checkout@v7
               with:

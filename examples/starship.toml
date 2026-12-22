@@ -11,18 +11,18 @@ $python$directory$git_branch$git_status$nodejs$golang$fill$status$cmd_duration
 $character"""
 
 [palettes.kings]
-primary = '#81a8ff' # cobalt.400 (primary-text)
-accent = '#f58e02' # orange.400 (accent / accent-text)
-highlight = '#2abfd4' # cyan.400 (info); replaces pink so it isn't confused with orange
-success = '#58c66e' # green.400
-warning = '#c4ab11' # gold.400
-danger = '#ff7f71' # red.400
-info = '#2abfd4' # cyan.400
-foreground = '#f1ede0' # neutral.100 (text)
-muted = '#aba39e' # neutral.400 (text-subtle)
+primary = '#81a8ff'     # cobalt.400 (primary-text)
+accent = '#f58e02'      # orange.400 (accent / accent-text)
+highlight = '#2abfd4'   # cyan.400 (info); replaces pink so it isn't confused with orange
+success = '#58c66e'     # green.400
+warning = '#c4ab11'     # gold.400
+danger = '#ff7f71'      # red.400
+info = '#2abfd4'        # cyan.400
+foreground = '#f1ede0'  # neutral.100 (text)
+muted = '#aba39e'       # neutral.400 (text-subtle)
 
 [character]
-success_symbol = '[⎩](muted)[⟩⟩⟩⟩⟩⟩ ](accent)'
+success_symbol = '[⎩](muted)[⟩⟩⟩⟩⟩⟩ ](primary)'
 error_symbol = '[⎩](muted)[⟩⟩⟩⟩⟩⟩ ](danger)'
 vimcmd_symbol = '[❮](bold primary)'
 vimcmd_visual_symbol = '[❮](bold accent)'
@@ -39,9 +39,9 @@ truncation_length = 0
 truncate_to_repo = false
 
 [git_branch]
-format = '[⟨](highlight)[$branch](bold highlight)'
+format = '[⟨](accent)[$branch](accent)'
 symbol = ' '
-style = 'bold highlight'
+style = 'primary'
 
 [git_commit]
 style = 'bold primary'
@@ -51,7 +51,7 @@ style = 'bold accent'
 
 [git_status]
 style = 'bold danger'
-format = '([$ahead_behind](primary))([$staged](success))([$modified](accent))([$deleted](danger))([$untracked](accent))([$conflicted](danger))([$stashed](highlight))[⟩ ](highlight)'
+format = '([$ahead_behind](accent))([$staged](success))([$modified](accent))([$deleted](danger))([$untracked](accent))([$conflicted](danger))([$stashed](highlight))[⟩ ](accent)'
 up_to_date = ' ≡'
 ahead = ' ↑${count}'
 behind = ' ↓${count}'

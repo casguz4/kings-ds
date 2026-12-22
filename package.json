@@ -1,6 +1,6 @@
 {
     "name": "kings-ds",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "private": true,
     "description": "Kings DS: one token source for Ghostty, Neovim, CSS and Stylus.",
     "files": [

@@ -4,12 +4,12 @@ One set of design tokens for the terminal (Ghostty), the editor (Neovim), the we
 
 ## Use it
 
-Nothing is published to a registry. Each release is a git tag, and every install below pins the current one, `v0.2.0`. To move to a later release, change the tag in each place. The repository is public, so no install needs GitHub access.
+Nothing is published to a registry. Each release is a git tag, and every install below pins the current one, `v0.3.0`. To move to a later release, change the tag in each place. The repository is public, so no install needs GitHub access.
 
 ### CSS and the library
 
 ```sh
-pnpm add github:casguz4/kings-ds#v0.2.0
+pnpm add github:casguz4/kings-ds#v0.3.0
 ```
 
 ```css
@@ -38,7 +38,7 @@ checkTheme(dark, 'dark').every((result) => result.pass); // true
 Copy the two theme files from the release into Ghostty's themes folder:
 
 ```sh
-git clone --depth 1 --branch v0.2.0 https://github.com/casguz4/kings-ds.git
+git clone --depth 1 --branch v0.3.0 https://github.com/casguz4/kings-ds.git
 mkdir -p ~/.config/ghostty/themes
 cp kings-ds/dist/ghostty/kings-dark kings-ds/dist/ghostty/kings-light ~/.config/ghostty/themes/
 ```
@@ -105,7 +105,7 @@ The repository is also a Neovim plugin: `colors/kings.lua` and `lua/kings/`. Wit
 ```lua
 {
   'casguz4/kings-ds',
-  tag = 'v0.2.0',
+  tag = 'v0.3.0',
   priority = 1000, -- load before every other plugin
   config = function()
     require('kings').setup { transparent = false }
@@ -185,4 +185,4 @@ The release pull request comes from the workflow token, so CI's own checks don't
 4. Neovim colorscheme (done)
 5. v0.1.0 (done)
 6. Stylus UserCSS for GitHub (v0.2.0)
-7. Starship configs (next release)
+7. Starship configs (v0.3.0)

@@ -1,0 +1,158 @@
+# Kings DS for Starship, light.
+# The layout of examples/starship.toml in the Kings DS light theme. Only the palette differs: keep the rest in step.
+"$schema" = 'https://starship.rs/config-schema.json'
+palette = 'kings'
+add_newline = true
+right_format = '$time'
+continuation_prompt = '[▶▶ ](accent)'
+
+format = """
+$python$directory$git_branch$git_status$nodejs$golang$fill$status$cmd_duration
+$character"""
+
+[palettes.kings]
+primary = '#1e49ce' # cobalt.700 (primary-text)
+accent = '#854a00' # orange.700 (accent-text)
+highlight = '#016774' # cyan.700 (info); replaces pink so it isn't confused with orange
+success = '#006e29' # green.700
+warning = '#695b00' # gold.700
+danger = '#ac040c' # red.700
+info = '#016774' # cyan.700
+foreground = '#241d23' # neutral.900 (text)
+muted = '#686161' # neutral.600 (text-subtle)
+
+[character]
+success_symbol = '[⎩](muted)[⟩⟩⟩⟩⟩⟩ ](primary)'
+error_symbol = '[⎩](muted)[⟩⟩⟩⟩⟩⟩ ](danger)'
+vimcmd_symbol = '[❮](bold primary)'
+vimcmd_visual_symbol = '[❮](bold accent)'
+vimcmd_replace_symbol = '[❮](bold highlight)'
+vimcmd_replace_one_symbol = '[❮](bold highlight)'
+
+[directory]
+style = 'bold primary'
+read_only_style = 'danger'
+format = '[⎧ ](muted)[⟨$path⟩ ](bold primary)'
+home_symbol = ''
+fish_style_pwd_dir_length = 1
+truncation_length = 0
+truncate_to_repo = false
+
+[git_branch]
+format = '[⟨](accent)[$branch](accent)'
+symbol = ' '
+style = 'primary'
+
+[git_commit]
+style = 'bold primary'
+
+[git_state]
+style = 'bold accent'
+
+[git_status]
+style = 'bold danger'
+format = '([$ahead_behind](accent))([$staged](success))([$modified](accent))([$deleted](danger))([$untracked](accent))([$conflicted](danger))([$stashed](highlight))[⟩ ](accent)'
+up_to_date = ' ≡'
+ahead = ' ↑${count}'
+behind = ' ↓${count}'
+diverged = ' ↕${ahead_count}↓${behind_count}'
+staged = ' ✓${count}'
+modified = ' ✎${count}'
+deleted = ' ✖${count}'
+untracked = ' ?${count}'
+renamed = ''
+conflicted = ' ⚠${count}'
+stashed = ' 📦${count}'
+
+[cmd_duration]
+format = '[⟨$duration⟩ ](accent)[⎫](muted)'
+min_time = 0
+show_milliseconds = true
+style = 'accent'
+
+[jobs]
+style = 'bold primary'
+
+[status]
+style = 'bold danger'
+format = '[ ××× ](danger)'
+disabled = false
+
+[username]
+style_user = 'bold accent'
+style_root = 'bold danger'
+
+[hostname]
+style = 'bold primary'
+
+[fill]
+symbol = ' '
+
+[python]
+format = '[py ($virtualenv )($version )](primary)'
+style = 'primary'
+
+[dotnet]
+format = "via [$symbol($version )(target $tfm )]($style)"
+symbol = ".NET "
+style = 'bold highlight'
+
+[nodejs]
+format = '[node $version ](success)'
+style = 'success'
+
+[golang]
+format = '[golang $version ](primary)'
+style = 'primary'
+
+[time]
+format = '[⟨$time⟩ ](highlight)[⎭](muted)'
+time_format = '%H:%M:%S'
+disabled = false
+style = 'highlight'
+
+[memory_usage]
+symbol = "memory "
+
+# Modules that default to a 256-colour number or a hex code.
+[c]
+style = 'bold success'
+
+[cpp]
+style = 'bold success'
+
+[gleam]
+style = 'bold highlight'
+
+[haxe]
+style = 'bold warning'
+
+[mojo]
+style = 'bold warning'
+
+[package]
+style = 'bold warning'
+
+[perl]
+style = 'bold success'
+
+[php]
+style = 'bold primary'
+
+[pulumi]
+style = 'bold highlight'
+
+[quarto]
+style = 'bold primary'
+
+[raku]
+style = 'bold success'
+
+[swift]
+style = 'bold warning'
+
+[terraform]
+style = 'bold highlight'
+
+[typst]
+style = 'bold info'

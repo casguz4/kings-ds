@@ -90,7 +90,7 @@ Starship can't tell which theme Ghostty is showing, so point it at the file for 
 export STARSHIP_CONFIG="$HOME/kings-ds/dist/starship/kings-dark.toml"
 ```
 
-To colour a module of your own, name a role in its style, such as `style = 'bold info'`, and skip presets that set hex colours. `examples/starship.toml` is a fuller dark example with its own layout.
+To colour a module of your own, name a role in its style, such as `style = 'bold info'`, and skip presets that set hex colours. `examples/starship.toml` and `examples/starship-light.toml` are a fuller example with its own layout, one file per theme.
 
 **tmux**: from 3.8, tmux paints its status line and menus with its own light and dark colours on a 256-colour terminal. In `~/.tmux.conf`, go back to the terminal's:
 
@@ -130,6 +130,14 @@ Stylus checks that link for updates and offers one when a release raises the ver
 
 The style's Theme setting in Stylus is System by default, which follows the OS like the CSS, or Dark or Light to force one. Set GitHub's own appearance to sync with system too, so the images and icons GitHub picks for each theme match. The style replaces whichever GitHub theme is set, its colourblind and high-contrast themes included, everywhere but the theme previews in GitHub's settings.
 
+### Examples
+
+The [`examples`](examples) folder has files to copy from:
+
+- `starship.toml` and `starship-light.toml`: a Starship prompt with its own layout, dark and light.
+- `web/index.html`: a small page that shows which roles go together, such as `on-primary` on `primary`, each status on its tint, the focus ring and the syntax roles, with a theme switch. Open it from a clone; it needs no build.
+- `library.ts`: makes a theme for a tool Kings doesn't ship, the kitty terminal, and checks its contrast. In a clone, run `pnpm install`, then `node examples/library.ts dark`.
+
 ## Layout
 
 | Path                                    | What it is                                                                                                    |
@@ -144,6 +152,7 @@ The style's Theme setting in Stylus is System by default, which follows the OS l
 | `plugins/starship.ts`                   | Terrazzo plugin that writes the Starship configs, dark and light: theme roles as hex, contrast-checked.       |
 | `colors/`, `lua/kings/`                 | The Neovim colorscheme, generated. Committed at the root, where lazy.nvim and Neovim look for it.             |
 | `src/`                                  | The library: resolved themes and the contrast rules. Colour maths is [culori](https://culorijs.org).          |
+| `examples/`                             | Files to copy, written by hand. `test/examples.test.ts` checks their colours against the tokens.              |
 | `test/`                                 | Vitest. Every contrast rule is a test case in both themes.                                                    |
 | `preview/`                              | Vite page with ramps, both themes, a terminal and code sample, and every contrast result.                     |
 | `dist/`, `src/generated`                | Build outputs, Ghostty themes included. Committed so the repo installs without a build; CI fails if stale.    |

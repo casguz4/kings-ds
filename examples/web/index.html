@@ -1,0 +1,546 @@
+<!doctype html>
+<!--
+    Kings DS on a web page: a log of kingfisher sightings. Open this file from a clone, no build needed.
+    In your own project, install kings-ds and use `@import 'kings-ds/kings.css'` instead of the first link.
+    Every colour below is a theme role, never a palette step or a hex, so dark and light need no extra CSS.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>River log: a Kings DS example</title>
+        <link rel="stylesheet" href="../../dist/css/kings.css" />
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--kings-bg);
+                color: var(--kings-text);
+                font:
+                    17px/1.5 Seravek,
+                    'Gill Sans Nova',
+                    Ubuntu,
+                    Calibri,
+                    'DejaVu Sans',
+                    sans-serif;
+            }
+            ::selection {
+                background: var(--kings-selection);
+                color: var(--kings-text);
+            }
+            /* One focus ring for everything: 2px solid, 2px offset. */
+            :focus-visible {
+                outline: 2px solid var(--kings-focus);
+                outline-offset: 2px;
+            }
+            .page {
+                max-width: 1040px;
+                margin: 0 auto;
+                padding: 32px 20px 72px;
+            }
+            h1,
+            h2 {
+                margin: 0;
+                line-height: 1.15;
+                text-wrap: balance;
+            }
+            h1 {
+                font-size: clamp(34px, 6vw, 52px);
+                font-weight: 700;
+            }
+            h2 {
+                font-size: 23px;
+            }
+            a {
+                color: var(--kings-link);
+                text-decoration: underline;
+            }
+            code,
+            pre {
+                font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+                font-size: 0.86em;
+            }
+
+            header {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px 32px;
+                align-items: end;
+                justify-content: space-between;
+            }
+            .theme {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+            }
+
+            /* The river takes the primary fill, and the place you pick takes the accent. */
+            fieldset {
+                margin: 36px 0 28px;
+                padding: 0;
+                border: 0;
+                min-width: 0;
+            }
+            legend {
+                padding: 0;
+                font-weight: 700;
+            }
+            .river {
+                position: relative;
+                height: 176px;
+                margin-top: 8px;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .river svg {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                fill: none;
+                stroke: var(--kings-primary);
+                stroke-width: 36px;
+            }
+            .place {
+                position: relative;
+                cursor: pointer;
+            }
+            .place input {
+                position: absolute;
+                opacity: 0;
+            }
+            .place .dot {
+                position: absolute;
+                left: calc(50% - 10px);
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: var(--kings-on-primary);
+            }
+            .place .name {
+                position: absolute;
+                left: 50%;
+                translate: -50% 0;
+                padding: 0 6px;
+                border-radius: 4px;
+                color: var(--kings-text-muted);
+                white-space: nowrap;
+            }
+            .place:nth-of-type(odd) .dot {
+                top: 54px;
+            }
+            .place:nth-of-type(odd) .name {
+                top: 10px;
+            }
+            .place:nth-of-type(even) .dot {
+                top: 102px;
+            }
+            .place:nth-of-type(even) .name {
+                top: 140px;
+            }
+            .place :checked ~ .dot {
+                background: var(--kings-accent);
+                scale: 1.4;
+            }
+            .place :checked ~ .name {
+                color: var(--kings-text);
+                font-weight: 700;
+            }
+            /* The ring goes round the name, because it would not show up on the river. */
+            .place :focus-visible ~ .name {
+                outline: 2px solid var(--kings-focus);
+                outline-offset: 2px;
+            }
+
+            .fields {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 16px;
+                align-items: start;
+            }
+            .field {
+                display: grid;
+                gap: 4px;
+            }
+            .field.wide {
+                flex: 1 1 260px;
+            }
+            .actions {
+                align-self: start;
+                margin-top: 30px;
+            }
+            @media (max-width: 640px) {
+                .actions {
+                    margin-top: 0;
+                }
+            }
+            /* A control's edge is border-strong. Plain border is too faint to be the only edge. */
+            input,
+            select {
+                width: 100%;
+                height: 44px;
+                padding: 0 12px;
+                border: 1px solid var(--kings-border-strong);
+                border-radius: 6px;
+                background: var(--kings-surface);
+                color: var(--kings-text);
+                font: inherit;
+            }
+            [aria-invalid='true'] {
+                border-color: var(--kings-danger);
+            }
+            .error {
+                margin: 0;
+                color: var(--kings-danger);
+            }
+            button {
+                height: 44px;
+                padding: 0 18px;
+                border: 1px solid var(--kings-border-strong);
+                border-radius: 6px;
+                background: var(--kings-surface);
+                color: var(--kings-text);
+                font: inherit;
+                cursor: pointer;
+            }
+            .primary {
+                border-color: var(--kings-primary);
+                background: var(--kings-primary);
+                color: var(--kings-on-primary);
+                font-weight: 700;
+            }
+            .primary:hover {
+                border-color: var(--kings-primary-hover);
+                background: var(--kings-primary-hover);
+            }
+            /* No role is made for text on a danger fill, so destructive buttons are outlined. */
+            .danger {
+                border-color: var(--kings-danger);
+                color: var(--kings-danger);
+            }
+            button:disabled {
+                border-color: var(--kings-border);
+                color: var(--kings-text-disabled);
+                cursor: default;
+            }
+
+            .columns {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+                gap: 48px;
+                margin-top: 56px;
+            }
+            .columns > * {
+                min-width: 0;
+            }
+            .log {
+                margin: 16px 0;
+                padding: 0;
+                list-style: none;
+                border: 1px solid var(--kings-border);
+                border-radius: 10px;
+                background: var(--kings-surface);
+                overflow: hidden;
+            }
+            .log li {
+                display: flex;
+                gap: 12px;
+                padding: 12px 16px;
+            }
+            .log li + li {
+                border-top: 1px solid var(--kings-border);
+            }
+            .log .what {
+                flex: 1;
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+            .log .when {
+                color: var(--kings-text-muted);
+            }
+            .log .latest {
+                background: var(--kings-selection);
+            }
+            .log .latest .when {
+                color: var(--kings-text);
+            }
+            .new {
+                color: var(--kings-highlight);
+                font-weight: 700;
+            }
+
+            /* Each status is its text role on its own tint, and always says what it is in words. */
+            .notice {
+                margin: 12px 0 0;
+                padding: 12px 16px;
+                border-radius: 6px;
+            }
+            .notice span {
+                color: var(--kings-text);
+            }
+            .success {
+                background: var(--kings-success-tint);
+                color: var(--kings-success);
+            }
+            .info {
+                background: var(--kings-info-tint);
+                color: var(--kings-info);
+            }
+            .warning {
+                background: var(--kings-warning-tint);
+                color: var(--kings-warning);
+            }
+            .closed {
+                background: var(--kings-danger-tint);
+                color: var(--kings-danger);
+            }
+
+            pre {
+                margin: 16px 0;
+                padding: 18px 20px;
+                overflow-x: auto;
+                border-radius: 6px;
+                background: var(--kings-bg-sunken);
+                color: var(--kings-syntax-variable);
+                line-height: 1.6;
+            }
+            .k {
+                color: var(--kings-syntax-keyword);
+            }
+            .f {
+                color: var(--kings-syntax-function);
+            }
+            .t {
+                color: var(--kings-syntax-type);
+            }
+            .s {
+                color: var(--kings-syntax-string);
+            }
+            .n {
+                color: var(--kings-syntax-number);
+            }
+            .o {
+                color: var(--kings-syntax-operator);
+            }
+            .p {
+                color: var(--kings-syntax-punctuation);
+            }
+            .c {
+                color: var(--kings-syntax-comment);
+            }
+
+            dialog {
+                max-width: 400px;
+                padding: 24px;
+                border: 1px solid var(--kings-border-strong);
+                border-radius: 10px;
+                background: var(--kings-surface-raised);
+                color: var(--kings-text);
+            }
+            dialog form {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .roles {
+                margin: 14px 0 0;
+                max-width: 72ch;
+                color: var(--kings-text-muted);
+                font-size: 15px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="page">
+            <header>
+                <h1>River log</h1>
+                <label class="theme">
+                    Theme
+                    <select id="theme">
+                        <option value="">System</option>
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                    </select>
+                </label>
+            </header>
+
+            <main>
+                <form id="sighting" novalidate>
+                    <fieldset>
+                        <legend>Where did you see a kingfisher?</legend>
+                        <div class="river">
+                            <svg viewBox="0 0 800 176" preserveAspectRatio="none" aria-hidden="true">
+                                <path
+                                    vector-effect="non-scaling-stroke"
+                                    d="M-100 112 C-40 112 40 64 100 64 S240 112 300 112 S440 64 500 64 S640 112 700 112 S840 64 900 64"
+                                />
+                            </svg>
+                            <label class="place">
+                                <input type="radio" name="place" value="Weir" />
+                                <span class="dot"></span><span class="name">Weir</span>
+                            </label>
+                            <label class="place">
+                                <input type="radio" name="place" value="Old mill" checked />
+                                <span class="dot"></span><span class="name">Old mill</span>
+                            </label>
+                            <label class="place">
+                                <input type="radio" name="place" value="Alder bend" />
+                                <span class="dot"></span><span class="name">Alder bend</span>
+                            </label>
+                            <label class="place">
+                                <input type="radio" name="place" value="Footbridge" />
+                                <span class="dot"></span><span class="name">Footbridge</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="fields">
+                        <div class="field">
+                            <label for="count">How many birds?</label>
+                            <input id="count" name="count" inputmode="numeric" value="1" aria-describedby="error" />
+                            <p class="error" id="error" role="alert" hidden>Enter a whole number from 1 to 20.</p>
+                        </div>
+                        <div class="field wide">
+                            <label for="note">What was it doing?</label>
+                            <input id="note" name="note" value="Fishing from the wheel" />
+                        </div>
+                        <button class="primary actions">Save sighting</button>
+                    </div>
+                    <div id="status" role="status"></div>
+                    <p class="roles">
+                        The river and the button are <code>primary</code> with <code>on-primary</code> on top. The place
+                        you pick is <code>accent</code>. Fields are <code>surface</code> with a
+                        <code>border-strong</code> edge.
+                    </p>
+                </form>
+
+                <div class="columns">
+                    <section>
+                        <h2>Sightings this week</h2>
+                        <ul class="log" id="log">
+                            <li>
+                                <span class="what">1 at Footbridge, flying upstream</span
+                                ><span class="when">Tuesday</span>
+                            </li>
+                            <li><span class="what">2 at Weir, passing a fish</span><span class="when">Monday</span></li>
+                            <li><span class="what">1 at Alder bend, calling</span><span class="when">Sunday</span></li>
+                        </ul>
+                        <p id="empty" hidden>No sightings yet. Pick a place on the river and save one.</p>
+                        <button class="danger" id="clear" type="button">Clear list</button>
+                        <p class="roles">
+                            The list is <code>surface</code> with <code>border</code> hairlines. Save a sighting to see
+                            <code>selection</code> behind the latest row and <code>highlight</code> on its label.
+                        </p>
+                    </section>
+
+                    <section>
+                        <h2>On the river today</h2>
+                        <p class="notice closed"><b>Closed:</b> <span>Alder bend, while the bank is repaired.</span></p>
+                        <p class="notice warning">
+                            <b>Warning:</b> <span>High water at the weir. Stay on the path.</span>
+                        </p>
+                        <p class="notice info"><b>Info:</b> <span>The hide opens at 7:00 from Friday.</span></p>
+                        <p class="notice success"><b>Fixed:</b> <span>The footbridge handrail.</span></p>
+                        <p class="roles">
+                            Each notice is a status role on its tint, such as <code>danger</code> on
+                            <code>danger-tint</code>.
+                        </p>
+                    </section>
+                </div>
+
+                <section class="columns">
+                    <div>
+                        <h2>Read the log in code</h2>
+                        <pre tabindex="0"><code><span class="c">// Sightings at one place, newest first.</span>
+<span class="k">export function</span> <span class="f">sightingsAt</span><span class="p">(</span>place<span class="o">:</span> <span class="t">Place</span><span class="p">,</span> limit <span class="o">=</span> <span class="n">10</span><span class="p">) {</span>
+    <span class="k">return</span> log
+        <span class="p">.</span><span class="f">filter</span><span class="p">((</span>seen<span class="p">)</span> <span class="o">=&gt;</span> seen<span class="p">.</span>place <span class="o">===</span> place<span class="p">)</span>
+        <span class="p">.</span><span class="f">slice</span><span class="p">(</span><span class="n">0</span><span class="p">,</span> limit<span class="p">);</span>
+<span class="p">}</span>
+
+<span class="f">sightingsAt</span><span class="p">(</span><span class="s">'Old mill'</span><span class="p">);</span></code></pre>
+                        <p class="roles">
+                            Code sits on <code>bg-sunken</code> in the <code>syntax-*</code> roles, the same ones Neovim
+                            uses. The <a href="https://github.com/casguz4/kings-ds#readme">README</a> covers the rest.
+                        </p>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <dialog id="confirm" aria-labelledby="confirm-title">
+            <h2 id="confirm-title">Clear this list?</h2>
+            <p>This removes every sighting shown here. You can't undo it.</p>
+            <form method="dialog">
+                <button class="danger" value="clear">Clear list</button>
+                <button value="keep" autofocus>Keep list</button>
+            </form>
+        </dialog>
+
+        <script>
+            const find = (id) => document.getElementById(id);
+            const root = document.documentElement;
+
+            // With no data-theme, kings.css follows the OS. Setting it forces a theme.
+            find('theme').addEventListener('change', ({ target }) => {
+                if (target.value) root.dataset.theme = target.value;
+                else delete root.dataset.theme;
+            });
+
+            const showEmpty = () => {
+                const empty = find('log').children.length === 0;
+                find('log').hidden = empty;
+                find('empty').hidden = !empty;
+                find('clear').disabled = empty;
+            };
+
+            const element = (tag, className, text) =>
+                Object.assign(document.createElement(tag), { className, textContent: text });
+
+            find('sighting').addEventListener('submit', (event) => {
+                event.preventDefault();
+                const { place, count, note } = Object.fromEntries(new FormData(event.target));
+                const birds = Number(count);
+                const valid = Number.isInteger(birds) && birds >= 1 && birds <= 20;
+                find('error').hidden = valid;
+                find('count').setAttribute('aria-invalid', String(!valid));
+                find('status').replaceChildren();
+                if (!valid) {
+                    find('count').focus();
+                    return;
+                }
+
+                for (const row of find('log').querySelectorAll('.latest')) {
+                    row.classList.remove('latest');
+                    row.querySelector('.new').remove();
+                }
+                const row = element('li', 'latest', '');
+                const what = note.trim() ? `${birds} at ${place}, ${note.trim()}` : `${birds} at ${place}`;
+                row.append(
+                    element('span', 'what', what),
+                    element('span', 'new', 'New'),
+                    element('span', 'when', 'Today'),
+                );
+                find('log').prepend(row);
+                showEmpty();
+
+                const saved = element('p', 'notice success', '');
+                saved.append(element('b', '', 'Saved:'), ' ', element('span', '', what));
+                find('status').replaceChildren(saved);
+            });
+
+            find('clear').addEventListener('click', () => {
+                find('confirm').returnValue = '';
+                find('confirm').showModal();
+            });
+            find('confirm').addEventListener('close', ({ target }) => {
+                if (target.returnValue !== 'clear') return;
+                find('log').replaceChildren();
+                find('status').replaceChildren();
+                showEmpty();
+            });
+        </script>
+    </body>
+</html>

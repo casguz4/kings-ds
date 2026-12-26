@@ -1,8 +1,10 @@
 // The examples are written by hand, so a token edit can leave them behind. The Starship ones must paint the library
-// hex in one shared layout, the web page must use only theme roles that kings.css has, and the library one must run.
+// hex in one shared layout, the web page must use only theme roles that kings.css has, the Tailwind one must use only classes that exist, and
+// the library one must run.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { build, type Rolldown } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { STARSHIP_BACKGROUND, STARSHIP_ROLES } from '../plugins/starship.ts';
 import {
@@ -102,6 +104,48 @@ describe('web example', () => {
 
     it('writes no colour of its own', () => {
         expect(style).not.toMatch(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(/i);
+    });
+});
+
+describe('Tailwind example', () => {
+    const page = read('examples/tailwind/index.html');
+
+    it('builds, and Tailwind has a rule for every class in it', async () => {
+        const root = fileURLToPath(new URL('../examples/tailwind', import.meta.url));
+        const { output } = (await build({
+            root,
+            logLevel: 'error',
+            build: { write: false, minify: false, cssMinify: false },
+        })) as Rolldown.RolldownOutput;
+        const css = output.flatMap((file) =>
+            file.type === 'asset' && file.fileName.endsWith('.css') ? [String(file.source)] : [],
+        );
+        const rules = css.join('\n').replaceAll('\\', '');
+        const classes = new Set(
+            [...page.matchAll(/class="([^"]+)"/g)].flatMap(([, names = '']) => names.trim().split(/\s+/)),
+        );
+        expect(classes.size).toBeGreaterThan(0);
+        // A class with a Tailwind colour or a misspelt role has no rule, because the theme holds only Kings roles.
+        const hasRule = (name: string) =>
+            rules.split(`.${name}`).some((after, index) => index > 0 && !/^[\w-]/.test(after));
+        expect([...classes].filter((name) => !hasRule(name))).toEqual([]);
+    });
+
+    it('gives both windows the same markup', () => {
+        const [day, dusk] = [...page.matchAll(/<span data-theme="(?:light|dark)"[\s\S]*?<\/label>/g)].map(([markup]) =>
+            markup
+                .replace(/data-theme="\w+"/, '')
+                .replace(/\bchecked\b/, '')
+                .replaceAll(/Day|Dusk|\d+:00/g, '')
+                .replaceAll(/\s+/g, ' '),
+        );
+        expect(day).toBeDefined();
+        expect(dusk).toBe(day);
+    });
+
+    it('writes no colour of its own', () => {
+        const styles = [read('examples/tailwind/app.css'), page.replaceAll(/href="#\w+"/g, '')].join('\n');
+        expect(styles).not.toMatch(/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(/i);
     });
 });
 

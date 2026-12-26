@@ -1,0 +1,238 @@
+<!doctype html>
+<!--
+    Kings DS with Tailwind CSS 4: book a seat in a bird hide. In a clone, run `pnpm install`, then
+    `pnpm example:tailwind`. To start your own, copy app.css and add the Tailwind plugin, as in vite.config.ts.
+    Every colour is a utility named after a Kings role, so dark and light need no extra classes.
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>River hide: a Kings DS example for Tailwind CSS</title>
+        <link rel="stylesheet" href="./app.css" />
+    </head>
+    <body class="bg-default text-default text-lg">
+        <!-- One drawing for both windows. Its fills are roles, so each window paints it in its own theme. -->
+        <svg class="hidden" aria-hidden="true">
+            <symbol id="river" viewBox="0 0 960 200" preserveAspectRatio="xMidYMid slice">
+                <path class="fill-success-tint" d="M0 112 C160 84 300 104 460 92 S800 74 960 100 V140 H0Z" />
+                <path class="fill-primary" d="M0 134 C200 122 420 146 620 134 S860 126 960 134 V200 H0Z" />
+                <path
+                    class="stroke-on-primary fill-none stroke-2"
+                    d="M150 162 h90 M262 162 h22 M430 180 h130 M730 160 h64 M812 160 h20"
+                />
+                <path
+                    class="stroke-success fill-none stroke-4"
+                    stroke-linecap="round"
+                    d="M52 200 C54 150 48 110 60 74 M78 200 C78 160 84 130 80 98 M102 200 C100 150 112 120 122 88 M880 200 C882 160 872 130 866 104 M906 200 C904 150 912 110 908 70"
+                />
+                <path class="text-muted fill-current" d="M592 108 h18 V200 h-18Z" />
+                <g transform="translate(606 42)">
+                    <path class="fill-primary" d="M-13 -9 C-30 8 -33 34 -23 52 L-31 84 L-15 68 C8 62 18 36 15 6Z" />
+                    <path class="fill-accent" d="M15 4 C21 34 8 60 -11 66 C-6 46 -8 24 0 8Z" />
+                    <path class="fill-current" d="M12 -7 L56 5 L12 8Z" />
+                    <circle class="fill-primary" r="17" />
+                    <path class="fill-accent" d="M-13 6 C-6 0 2 1 7 6 C2 11 -7 12 -13 6Z" />
+                    <circle class="fill-on-primary" cx="7" cy="-4" r="3" />
+                </g>
+            </symbol>
+        </svg>
+
+        <div class="mx-auto max-w-4xl px-5 pt-8 pb-20">
+            <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+                <h1 class="text-4xl font-bold text-balance sm:text-5xl">Book the river hide</h1>
+                <label class="flex items-center gap-2.5">
+                    Theme
+                    <select id="theme" class="border-strong bg-surface h-11 rounded-md border px-3">
+                        <option value="">System</option>
+                        <option value="dark">Dark</option>
+                        <option value="light">Light</option>
+                    </select>
+                </label>
+            </header>
+
+            <main>
+                <form id="booking" novalidate>
+                    <fieldset class="mt-9">
+                        <legend class="text-xl font-bold">Pick a session</legend>
+                        <!--
+                            The two windows have the same classes. data-theme decides how each one looks, whatever the
+                            page's theme is. The edge that marks your pick is outside it, so it takes the page's theme.
+                        -->
+                        <label
+                            class="border-strong has-checked:border-primary has-focus-visible:outline-focus mt-4 block cursor-pointer overflow-hidden rounded-sm border-4 outline-offset-2 has-focus-visible:outline-2"
+                        >
+                            <span data-theme="light" class="bg-default text-default block">
+                                <span class="relative block">
+                                    <svg class="h-32 w-full sm:h-44" aria-hidden="true"><use href="#river" /></svg>
+                                    <span
+                                        class="bg-accent dark:bg-current absolute top-6 left-[22%] size-9 rounded-full dark:size-6"
+                                    ></span>
+                                </span>
+                                <span class="bg-surface flex flex-wrap items-center gap-x-3 px-4 py-3">
+                                    <input
+                                        class="accent-primary size-4.5 outline-none"
+                                        type="radio"
+                                        name="session"
+                                        value="Day"
+                                        checked
+                                    />
+                                    <b>Day</b>
+                                    <span class="text-muted">9:00 to 13:00</span>
+                                    <span class="text-success ml-auto" data-left="Day"></span>
+                                </span>
+                            </span>
+                        </label>
+                        <label
+                            class="border-strong has-checked:border-primary has-focus-visible:outline-focus mt-4 block cursor-pointer overflow-hidden rounded-sm border-4 outline-offset-2 has-focus-visible:outline-2"
+                        >
+                            <span data-theme="dark" class="bg-default text-default block">
+                                <span class="relative block">
+                                    <svg class="h-32 w-full sm:h-44" aria-hidden="true"><use href="#river" /></svg>
+                                    <span
+                                        class="bg-accent dark:bg-current absolute top-6 left-[22%] size-9 rounded-full dark:size-6"
+                                    ></span>
+                                </span>
+                                <span class="bg-surface flex flex-wrap items-center gap-x-3 px-4 py-3">
+                                    <input
+                                        class="accent-primary size-4.5 outline-none"
+                                        type="radio"
+                                        name="session"
+                                        value="Dusk"
+                                    />
+                                    <b>Dusk</b>
+                                    <span class="text-muted">18:00 to 21:00</span>
+                                    <span class="text-success ml-auto" data-left="Dusk"></span>
+                                </span>
+                            </span>
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="mt-10">
+                        <legend class="text-xl font-bold">Pick your seats</legend>
+                        <div id="seats" class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6"></div>
+                    </fieldset>
+                    <template id="seat">
+                        <label
+                            class="border-strong bg-surface has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-disabled:border-default has-disabled:text-disabled has-focus-visible:outline-focus has-enabled:hover:border-primary grid h-20 cursor-pointer place-content-center rounded-t-2xl rounded-b-sm border text-center leading-snug outline-offset-2 has-focus-visible:outline-2 has-disabled:cursor-default has-disabled:border-dashed has-disabled:bg-transparent"
+                        >
+                            <input class="sr-only" type="checkbox" name="seat" />
+                            <b></b>
+                            <span></span>
+                        </label>
+                    </template>
+
+                    <button
+                        class="bg-primary text-on-primary hover:bg-primary-hover mt-6 h-12 cursor-pointer rounded-md px-6 font-bold"
+                    >
+                        Book seats
+                    </button>
+                    <div id="status" class="mt-5" role="status"></div>
+                    <template id="booked">
+                        <p class="bg-success-tint text-success rounded-md px-4 py-3">
+                            <b>Booked:</b> <span class="text-default"></span>
+                        </p>
+                    </template>
+                    <template id="problem">
+                        <p class="bg-danger-tint text-danger rounded-md px-4 py-3">
+                            <b>Nothing booked:</b> <span class="text-default"></span>
+                        </p>
+                    </template>
+                </form>
+
+                <section class="text-muted mt-14 max-w-prose text-base">
+                    <h2 class="text-default text-xl font-bold">How the colours work</h2>
+                    <p class="mt-2">
+                        Each colour is a Kings role:
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                            >text-muted</code
+                        >,
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                            >border-strong</code
+                        >,
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                            >bg-surface</code
+                        >. The roles switch themes by themselves, so only the sun, which shrinks to a moon, needs
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                            >dark:</code
+                        >. The
+                        <a class="text-link underline" href="https://github.com/casguz4/kings-ds#tailwind-css"
+                            >README</a
+                        >
+                        covers the rest.
+                    </p>
+                </section>
+            </main>
+        </div>
+
+        <script type="module">
+            const find = (id) => document.getElementById(id);
+            const root = document.documentElement;
+
+            // With no data-theme, Kings follows the OS. Setting it forces a theme.
+            const applyTheme = () => {
+                const { value } = find('theme');
+                if (value) root.dataset.theme = value;
+                else delete root.dataset.theme;
+            };
+            find('theme').addEventListener('change', applyTheme);
+            // On Back or a restored tab the browser refills the select without a change event, before pageshow.
+            window.addEventListener('pageshow', applyTheme);
+
+            const SEATS = [1, 2, 3, 4, 5, 6];
+            const taken = { Day: new Set([2, 3]), Dusk: new Set([5]) };
+            const session = () => new FormData(find('booking')).get('session');
+            const fill = (id) => find(id).content.firstElementChild.cloneNode(true);
+
+            const showSeats = () => {
+                for (const [name, seats] of Object.entries(taken)) {
+                    const left = SEATS.length - seats.size;
+                    const label = document.querySelector(`[data-left="${name}"]`);
+                    label.textContent = left === 0 ? 'Full' : `${left} ${left === 1 ? 'seat' : 'seats'} left`;
+                }
+                find('seats').replaceChildren(
+                    ...SEATS.map((number) => {
+                        const seat = fill('seat');
+                        const isTaken = taken[session()].has(number);
+                        seat.querySelector('input').value = number;
+                        seat.querySelector('input').disabled = isTaken;
+                        seat.querySelector('b').textContent = `Seat ${number}`;
+                        seat.querySelector('span').textContent = isTaken ? 'Taken' : 'Free';
+                        return seat;
+                    }),
+                );
+            };
+
+            const say = (id, text) => {
+                const message = fill(id);
+                message.querySelector('span').textContent = text;
+                find('status').replaceChildren(message);
+            };
+
+            find('booking').addEventListener('change', ({ target }) => {
+                if (target.name === 'session') showSeats();
+                if (target.name === 'seat') {
+                    target.closest('label').querySelector('span').textContent = target.checked ? 'Picked' : 'Free';
+                }
+                find('status').replaceChildren();
+            });
+            find('booking').addEventListener('submit', (event) => {
+                event.preventDefault();
+                const seats = new FormData(event.target).getAll('seat').map(Number);
+                if (taken[session()].size === SEATS.length) {
+                    say('problem', `${session()} is full. Pick the other session.`);
+                } else if (seats.length === 0) {
+                    say('problem', 'Pick at least one free seat.');
+                    find('seats').querySelector('input:enabled').focus();
+                } else {
+                    for (const seat of seats) taken[session()].add(seat);
+                    showSeats();
+                    const list = new Intl.ListFormat('en').format(seats.map(String));
+                    say('booked', `${seats.length === 1 ? 'seat' : 'seats'} ${list}, ${session()}.`);
+                }
+            });
+            // pageshow also covers a session the browser restored.
+            window.addEventListener('pageshow', showSeats);
+        </script>
+    </body>
+</html>

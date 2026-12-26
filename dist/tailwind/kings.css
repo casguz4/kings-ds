@@ -1,0 +1,99 @@
+/* Kings DS for Tailwind CSS 4. Generated from the kings-ds tokens: edit tokens/, not this file. */
+@import "../css/kings.css";
+
+/* inline: utilities use the --kings-* variable itself, so a nested data-theme repaints them. */
+@theme inline {
+  /* Only Kings colours. Import this file before tailwindcss to keep Tailwind's as well. */
+  --color-*: initial;
+  --background-color-default: var(--kings-bg);
+  --background-color-sunken: var(--kings-bg-sunken);
+  --border-color-default: var(--kings-border);
+  --border-color-strong: var(--kings-border-strong);
+  --color-accent: var(--kings-accent);
+  --color-ansi-0: var(--kings-ansi-0);
+  --color-ansi-1: var(--kings-ansi-1);
+  --color-ansi-2: var(--kings-ansi-2);
+  --color-ansi-3: var(--kings-ansi-3);
+  --color-ansi-4: var(--kings-ansi-4);
+  --color-ansi-5: var(--kings-ansi-5);
+  --color-ansi-6: var(--kings-ansi-6);
+  --color-ansi-7: var(--kings-ansi-7);
+  --color-ansi-8: var(--kings-ansi-8);
+  --color-ansi-9: var(--kings-ansi-9);
+  --color-ansi-10: var(--kings-ansi-10);
+  --color-ansi-11: var(--kings-ansi-11);
+  --color-ansi-12: var(--kings-ansi-12);
+  --color-ansi-13: var(--kings-ansi-13);
+  --color-ansi-14: var(--kings-ansi-14);
+  --color-ansi-15: var(--kings-ansi-15);
+  --color-danger-tint: var(--kings-danger-tint);
+  --color-danger: var(--kings-danger);
+  --color-focus: var(--kings-focus);
+  --color-highlight: var(--kings-highlight);
+  --color-info-tint: var(--kings-info-tint);
+  --color-info: var(--kings-info);
+  --color-link: var(--kings-link);
+  --color-on-accent: var(--kings-on-accent);
+  --color-on-primary: var(--kings-on-primary);
+  --color-primary-hover: var(--kings-primary-hover);
+  --color-primary: var(--kings-primary);
+  --color-selection: var(--kings-selection);
+  --color-success-tint: var(--kings-success-tint);
+  --color-success: var(--kings-success);
+  --color-surface-raised: var(--kings-surface-raised);
+  --color-surface: var(--kings-surface);
+  --color-syntax-attribute: var(--kings-syntax-attribute);
+  --color-syntax-builtin: var(--kings-syntax-builtin);
+  --color-syntax-comment: var(--kings-syntax-comment);
+  --color-syntax-constant: var(--kings-syntax-constant);
+  --color-syntax-function: var(--kings-syntax-function);
+  --color-syntax-keyword: var(--kings-syntax-keyword);
+  --color-syntax-number: var(--kings-syntax-number);
+  --color-syntax-operator: var(--kings-syntax-operator);
+  --color-syntax-parameter: var(--kings-syntax-parameter);
+  --color-syntax-property: var(--kings-syntax-property);
+  --color-syntax-punctuation: var(--kings-syntax-punctuation);
+  --color-syntax-string: var(--kings-syntax-string);
+  --color-syntax-tag: var(--kings-syntax-tag);
+  --color-syntax-type: var(--kings-syntax-type);
+  --color-syntax-variable: var(--kings-syntax-variable);
+  --color-terminal-background: var(--kings-terminal-background);
+  --color-terminal-cursor-text: var(--kings-terminal-cursor-text);
+  --color-terminal-cursor: var(--kings-terminal-cursor);
+  --color-terminal-foreground: var(--kings-terminal-foreground);
+  --color-terminal-selection-background: var(--kings-terminal-selection-background);
+  --color-terminal-selection-foreground: var(--kings-terminal-selection-foreground);
+  --color-warning-tint: var(--kings-warning-tint);
+  --color-warning: var(--kings-warning);
+  --text-color-accent: var(--kings-accent-text);
+  --text-color-default: var(--kings-text);
+  --text-color-disabled: var(--kings-text-disabled);
+  --text-color-muted: var(--kings-text-muted);
+  --text-color-primary: var(--kings-primary-text);
+  --text-color-subtle: var(--kings-text-subtle);
+}
+
+/*
+ * The roles switch themes by themselves. dark: and not-dark: are for the rest, such as a shadow or an image.
+ * Put them before a pseudo-element, as in dark:before:hidden. before:dark:hidden does nothing.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *):not(:where([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *)) {
+    @slot;
+  }
+  @media not (prefers-color-scheme: light) {
+    &:not(:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+@custom-variant not-dark {
+  &:where([data-theme="light"], [data-theme="light"] *):not(:where([data-theme="dark"], [data-theme="dark"] *):not(:where([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *))) {
+    @slot;
+  }
+  @media (prefers-color-scheme: light) {
+    &:not(:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}

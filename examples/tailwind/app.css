@@ -1,0 +1,26 @@
+/* Kings after Tailwind: only Kings colours. Swap the two lines to keep Tailwind's own colours as well. */
+@import 'tailwindcss';
+@import 'kings-ds/tailwind.css';
+
+/* Kings sets colours only. Fonts, spacing and the rest are yours to set, or Tailwind's. */
+@theme {
+    --font-sans: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', sans-serif;
+}
+
+@layer base {
+    /* A bare `border` is a hairline. Tailwind's default is the text colour. */
+    *,
+    ::before,
+    ::after {
+        border-color: var(--kings-border);
+    }
+    ::selection {
+        background: var(--kings-selection);
+        color: var(--kings-text);
+    }
+    /* One focus ring for everything: 2px solid, 2px offset. */
+    :focus-visible {
+        outline: 2px solid var(--kings-focus);
+        outline-offset: 2px;
+    }
+}

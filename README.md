@@ -42,7 +42,16 @@ For Tailwind CSS 4. Install the package as above, then import the theme after Ta
 @import 'kings-ds/tailwind.css';
 ```
 
-Every role is a Tailwind colour under its own name, so a utility is Tailwind's prefix and the role: `bg-surface`, `text-text-muted`, `border-border-strong`, `text-syntax-keyword`, `bg-primary/50`.
+Every role is a colour utility, and none says its prefix twice:
+
+| Role                                            | Utility                                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| `text-muted`, `bg-sunken`, `border-strong`      | The same name, with that prefix only: `text-muted`, `bg-sunken`, `border-strong` |
+| `text`, `bg`, `border`                          | `text-default`, `bg-default`, `border-default`                                   |
+| `primary-text`, `accent-text`                   | `text-primary`, `text-accent`                                                    |
+| Any other, such as `surface` or `syntax.string` | Any prefix and the role: `bg-surface`, `text-syntax-string`, `outline-focus`     |
+
+`text-primary` and `text-accent` are the versions made for text, at 4.5:1 or more on every ground; `bg-primary` and `bg-accent` are the fills. An opacity works on any of them, as in `bg-primary/50`. For an icon, use `fill-current` or `stroke-current` with a text utility. To use a role with another prefix, name its variable: `ring-(--kings-border)`.
 
 ```html
 <button class="bg-primary text-on-primary hover:bg-primary-hover">Save</button>

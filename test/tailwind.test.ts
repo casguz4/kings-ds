@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { compile } from 'tailwindcss';
 import { describe, expect, it } from 'vitest';
-import { tailwindTheme } from '../plugins/tailwind.ts';
+import { tailwindTheme, tailwindVariable } from '../plugins/tailwind.ts';
 import { THEMES, isPaletteStep, resolveTheme } from '../src/index.ts';
 
 const { resolve } = createRequire(import.meta.url);
@@ -19,6 +19,14 @@ const STYLESHEETS: Record<string, string> = {
     'kings-ds/tailwind.css': '../dist/tailwind/kings.css',
     '../css/kings.css': '../dist/css/kings.css',
 };
+
+/** The utility each role is for, by its theme variable's namespace. A --color-* role takes any prefix. */
+const PREFIXES = { 'background-color': 'bg', 'text-color': 'text', 'border-color': 'border', color: 'bg' };
+function utilityFor(id: string): string {
+    const [, namespace = '', name = ''] =
+        /^--((?:background-|text-|border-)?color)-(.+)$/.exec(tailwindVariable(id)) ?? [];
+    return `${PREFIXES[namespace as keyof typeof PREFIXES]}-${name}`;
+}
 
 const lines = (css: string): string[] => css.split('\n').toSorted();
 
@@ -49,11 +57,45 @@ it('writes no colour of its own', () => {
 
 describe('compiled by Tailwind', () => {
     it('paints a utility for every role with its Kings variable', async () => {
-        const css = await utilities(dark.map((id) => `bg-${id.replaceAll('.', '-')}`));
+        const css = await utilities(dark.map(utilityFor));
         for (const id of dark) {
-            const name = id.replaceAll('.', '-');
-            expect(css).toContain(`.bg-${name} {\n    background-color: var(--kings-${name});\n  }`);
+            const rule = css.split(`.${utilityFor(id)} {`)[1]?.split('}')[0];
+            expect(rule, id).toContain(`color: var(--kings-${id.replaceAll('.', '-')});`);
         }
+    });
+
+    // Written out here, so the test also checks the names the README documents.
+    it.each([
+        ['text-muted', 'color', 'text-muted'],
+        ['text-default', 'color', 'text'],
+        ['text-primary', 'color', 'primary-text'],
+        ['text-accent', 'color', 'accent-text'],
+        ['text-syntax-string', 'color', 'syntax-string'],
+        ['bg-sunken', 'background-color', 'bg-sunken'],
+        ['bg-default', 'background-color', 'bg'],
+        ['bg-primary', 'background-color', 'primary'],
+        ['border-strong', 'border-color', 'border-strong'],
+        ['border-default', 'border-color', 'border'],
+        ['outline-focus', 'outline-color', 'focus'],
+    ])('%s sets %s to the %s role', async (utility, property, role) => {
+        const css = await utilities([utility]);
+        expect(css).toContain(`.${utility} {\n    ${property}: var(--kings-${role});\n  }`);
+    });
+
+    it('has no utility that says its prefix twice, under any role', async () => {
+        const names = dark.map((id) => id.replaceAll('.', '-'));
+        const stutters = names.flatMap((name) => {
+            const family = /^(bg|text|border)\b/.exec(name)?.[1];
+            return family === undefined ? [] : [`${family}-${name}`];
+        });
+        expect(stutters).toContain('text-text-muted');
+        const css = await utilities([...stutters, 'text-primary-text', 'text-accent-text']);
+        expect(css).not.toContain('--kings-');
+        expect(dark.map(utilityFor).filter((name) => /\b(\w+)-\1\b/.test(name))).toEqual([]);
+    });
+
+    it('gives every role its own name', () => {
+        expect(new Set(dark.map(tailwindVariable)).size).toBe(dark.length);
     });
 
     it('takes an opacity', async () => {

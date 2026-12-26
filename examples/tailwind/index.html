@@ -11,7 +11,7 @@
         <title>River hide: a Kings DS example for Tailwind CSS</title>
         <link rel="stylesheet" href="./app.css" />
     </head>
-    <body class="bg-bg text-text text-lg">
+    <body class="bg-default text-default text-lg">
         <!-- One drawing for both windows. Its fills are roles, so each window paints it in its own theme. -->
         <svg class="hidden" aria-hidden="true">
             <symbol id="river" viewBox="0 0 960 200" preserveAspectRatio="xMidYMid slice">
@@ -26,17 +26,14 @@
                     stroke-linecap="round"
                     d="M52 200 C54 150 48 110 60 74 M78 200 C78 160 84 130 80 98 M102 200 C100 150 112 120 122 88 M880 200 C882 160 872 130 866 104 M906 200 C904 150 912 110 908 70"
                 />
-                <path class="fill-text-muted" d="M592 108 h18 V200 h-18Z" />
+                <path class="text-muted fill-current" d="M592 108 h18 V200 h-18Z" />
                 <g transform="translate(606 42)">
-                    <path
-                        class="fill-primary-text"
-                        d="M-13 -9 C-30 8 -33 34 -23 52 L-31 84 L-15 68 C8 62 18 36 15 6Z"
-                    />
+                    <path class="fill-primary" d="M-13 -9 C-30 8 -33 34 -23 52 L-31 84 L-15 68 C8 62 18 36 15 6Z" />
                     <path class="fill-accent" d="M15 4 C21 34 8 60 -11 66 C-6 46 -8 24 0 8Z" />
-                    <path class="fill-text" d="M12 -7 L56 5 L12 8Z" />
-                    <circle class="fill-primary-text" r="17" />
+                    <path class="fill-current" d="M12 -7 L56 5 L12 8Z" />
+                    <circle class="fill-primary" r="17" />
                     <path class="fill-accent" d="M-13 6 C-6 0 2 1 7 6 C2 11 -7 12 -13 6Z" />
-                    <circle class="fill-bg" cx="7" cy="-4" r="3" />
+                    <circle class="fill-on-primary" cx="7" cy="-4" r="3" />
                 </g>
             </symbol>
         </svg>
@@ -46,7 +43,7 @@
                 <h1 class="text-4xl font-bold text-balance sm:text-5xl">Book the river hide</h1>
                 <label class="flex items-center gap-2.5">
                     Theme
-                    <select id="theme" class="border-border-strong bg-surface h-11 rounded-md border px-3">
+                    <select id="theme" class="border-strong bg-surface h-11 rounded-md border px-3">
                         <option value="">System</option>
                         <option value="dark">Dark</option>
                         <option value="light">Light</option>
@@ -63,13 +60,13 @@
                             page's theme is. The edge that marks your pick is outside it, so it takes the page's theme.
                         -->
                         <label
-                            class="border-border-strong has-checked:border-accent-text has-focus-visible:outline-focus mt-4 block cursor-pointer overflow-hidden rounded-sm border-4 outline-offset-2 has-focus-visible:outline-2"
+                            class="border-strong has-checked:border-primary has-focus-visible:outline-focus mt-4 block cursor-pointer overflow-hidden rounded-sm border-4 outline-offset-2 has-focus-visible:outline-2"
                         >
-                            <span data-theme="light" class="bg-bg text-text block">
+                            <span data-theme="light" class="bg-default text-default block">
                                 <span class="relative block">
                                     <svg class="h-32 w-full sm:h-44" aria-hidden="true"><use href="#river" /></svg>
                                     <span
-                                        class="bg-accent dark:bg-text absolute top-6 left-[22%] size-9 rounded-full dark:size-6"
+                                        class="bg-accent dark:bg-current absolute top-6 left-[22%] size-9 rounded-full dark:size-6"
                                     ></span>
                                 </span>
                                 <span class="bg-surface flex flex-wrap items-center gap-x-3 px-4 py-3">
@@ -81,19 +78,19 @@
                                         checked
                                     />
                                     <b>Day</b>
-                                    <span class="text-text-muted">9:00 to 13:00</span>
+                                    <span class="text-muted">9:00 to 13:00</span>
                                     <span class="text-success ml-auto" data-left="Day"></span>
                                 </span>
                             </span>
                         </label>
                         <label
-                            class="border-border-strong has-checked:border-accent-text has-focus-visible:outline-focus mt-4 block cursor-pointer overflow-hidden rounded-sm border-4 outline-offset-2 has-focus-visible:outline-2"
+                            class="border-strong has-checked:border-primary has-focus-visible:outline-focus mt-4 block cursor-pointer overflow-hidden rounded-sm border-4 outline-offset-2 has-focus-visible:outline-2"
                         >
-                            <span data-theme="dark" class="bg-bg text-text block">
+                            <span data-theme="dark" class="bg-default text-default block">
                                 <span class="relative block">
                                     <svg class="h-32 w-full sm:h-44" aria-hidden="true"><use href="#river" /></svg>
                                     <span
-                                        class="bg-accent dark:bg-text absolute top-6 left-[22%] size-9 rounded-full dark:size-6"
+                                        class="bg-accent dark:bg-current absolute top-6 left-[22%] size-9 rounded-full dark:size-6"
                                     ></span>
                                 </span>
                                 <span class="bg-surface flex flex-wrap items-center gap-x-3 px-4 py-3">
@@ -104,7 +101,7 @@
                                         value="Dusk"
                                     />
                                     <b>Dusk</b>
-                                    <span class="text-text-muted">18:00 to 21:00</span>
+                                    <span class="text-muted">18:00 to 21:00</span>
                                     <span class="text-success ml-auto" data-left="Dusk"></span>
                                 </span>
                             </span>
@@ -117,7 +114,7 @@
                     </fieldset>
                     <template id="seat">
                         <label
-                            class="border-border-strong bg-surface has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-disabled:border-border has-disabled:text-text-disabled has-focus-visible:outline-focus has-enabled:hover:border-primary-text grid h-20 cursor-pointer place-content-center rounded-t-2xl rounded-b-sm border text-center leading-snug outline-offset-2 has-focus-visible:outline-2 has-disabled:cursor-default has-disabled:border-dashed has-disabled:bg-transparent"
+                            class="border-strong bg-surface has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-disabled:border-default has-disabled:text-disabled has-focus-visible:outline-focus has-enabled:hover:border-primary grid h-20 cursor-pointer place-content-center rounded-t-2xl rounded-b-sm border text-center leading-snug outline-offset-2 has-focus-visible:outline-2 has-disabled:cursor-default has-disabled:border-dashed has-disabled:bg-transparent"
                         >
                             <input class="sr-only" type="checkbox" name="seat" />
                             <b></b>
@@ -133,30 +130,30 @@
                     <div id="status" class="mt-5" role="status"></div>
                     <template id="booked">
                         <p class="bg-success-tint text-success rounded-md px-4 py-3">
-                            <b>Booked:</b> <span class="text-text"></span>
+                            <b>Booked:</b> <span class="text-default"></span>
                         </p>
                     </template>
                     <template id="problem">
                         <p class="bg-danger-tint text-danger rounded-md px-4 py-3">
-                            <b>Nothing booked:</b> <span class="text-text"></span>
+                            <b>Nothing booked:</b> <span class="text-default"></span>
                         </p>
                     </template>
                 </form>
 
-                <section class="text-text-muted mt-14 max-w-prose text-base">
-                    <h2 class="text-text text-xl font-bold">How the colours work</h2>
+                <section class="text-muted mt-14 max-w-prose text-base">
+                    <h2 class="text-default text-xl font-bold">How the colours work</h2>
                     <p class="mt-2">
-                        Each utility is a Tailwind prefix and a Kings role:
-                        <code class="bg-bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                        Each colour is a Kings role:
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                            >text-muted</code
+                        >,
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                            >border-strong</code
+                        >,
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
                             >bg-surface</code
-                        >,
-                        <code class="bg-bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
-                            >text-text-muted</code
-                        >,
-                        <code class="bg-bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
-                            >border-border-strong</code
                         >. The roles switch themes by themselves, so only the sun, which shrinks to a moon, needs
-                        <code class="bg-bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
+                        <code class="bg-sunken text-syntax-string rounded-sm px-1.5 py-0.5 text-sm whitespace-nowrap"
                             >dark:</code
                         >. The
                         <a class="text-link underline" href="https://github.com/casguz4/kings-ds#tailwind-css"

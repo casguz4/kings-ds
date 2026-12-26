@@ -32,18 +32,40 @@ export function tailwindVariable(id: string): `--${string}` {
     return color === undefined ? `--color-${id.replaceAll('.', '-')}` : `${FAMILIES.text}-${color}`;
 }
 
+/** Elements at or inside a match of `selector`. */
+const within = (selector: string): string => `${selector}, ${selector} *`;
+const DARK = '[data-theme="dark"]';
+const LIGHT = '[data-theme="light"]';
+/** Where no theme is forced, so the OS decides. */
+const UNFORCED = `&:not(:where(${within(DARK)}, ${within(LIGHT)}))`;
+/** Where dark is forced. A selector can't ask for the nearest data-theme, so light inside dark always counts as light. */
+const FORCED_DARK = `:where(${within(DARK)}):not(:where(${within(`${DARK} ${LIGHT}`)}))`;
+
 /**
  * `dark:` in step with kings.css: on inside data-theme="dark", and where no theme is forced, on unless the OS asks
  * for light. Tailwind's own variant follows the OS alone, so it would be wrong wherever data-theme is set.
- * :where() keeps the specificity of the utility it wraps. A selector can't ask for the nearest data-theme, so light
- * inside dark is always light: a dark part nested in that light part gets dark roles, but not `dark:`.
+ * :where() keeps the specificity of the utility it wraps. A dark part nested in a light part of a dark one gets dark
+ * roles, but not `dark:`.
+ *
+ * `not-dark:` is its exact opposite. Tailwind can't negate a variant with two rules, and drops the utility without a
+ * warning, so it has to be written out.
  */
-const DARK_VARIANT = `@custom-variant dark {
-  &:where([data-theme="dark"], [data-theme="dark"] *):not(:where([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *)) {
+const VARIANTS = `@custom-variant dark {
+  &${FORCED_DARK} {
     @slot;
   }
   @media not (prefers-color-scheme: light) {
-    &:not(:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="light"], [data-theme="light"] *)) {
+    ${UNFORCED} {
+      @slot;
+    }
+  }
+}
+@custom-variant not-dark {
+  &:where(${within(LIGHT)}):not(${FORCED_DARK}) {
+    @slot;
+  }
+  @media (prefers-color-scheme: light) {
+    ${UNFORCED} {
       @slot;
     }
   }
@@ -65,8 +87,11 @@ export function tailwindTheme(roles: readonly string[]): string {
 ${colors.join('\n')}
 }
 
-/* The roles switch themes by themselves. dark: is for the rest, such as a shadow or an image. */
-${DARK_VARIANT}
+/*
+ * The roles switch themes by themselves. dark: and not-dark: are for the rest, such as a shadow or an image.
+ * Put them before a pseudo-element, as in dark:before:hidden. before:dark:hidden does nothing.
+ */
+${VARIANTS}
 `;
 }
 

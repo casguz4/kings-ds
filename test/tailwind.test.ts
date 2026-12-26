@@ -119,4 +119,21 @@ describe('compiled by Tailwind', () => {
         expect(css).toContain('@media not (prefers-color-scheme: light)');
         expect(css.match(/display: none/g)).toHaveLength(2);
     });
+
+    // Tailwind drops a negated variant it can't build without a warning, so this fails if the theme stops writing it.
+    it('has a not-dark variant that follows data-theme, then the OS', async () => {
+        const css = await utilities(['not-dark:hidden']);
+        expect(css).toContain('.not-dark\\:hidden:where([data-theme="light"], [data-theme="light"] *)');
+        expect(css).toContain('@media (prefers-color-scheme: light)');
+        expect(css.match(/display: none/g)).toHaveLength(2);
+    });
+
+    // An & nested in a ::before rule never matches, so the pseudo-element has to end the selector.
+    it.each(['dark', 'not-dark'])('takes %s: before a pseudo-element', async (variant) => {
+        const css = await utilities([`${variant}:before:hidden`]);
+        const selectors = css.split('\n').filter((line) => line.includes(`${variant}\\:before`));
+        expect(selectors).toHaveLength(2);
+        for (const selector of selectors) expect(selector).toMatch(/\)::before \{$/);
+        expect(css).not.toContain('&');
+    });
 });

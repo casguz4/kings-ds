@@ -73,12 +73,25 @@
   --text-color-subtle: var(--kings-text-subtle);
 }
 
-/* The roles switch themes by themselves. dark: is for the rest, such as a shadow or an image. */
+/*
+ * The roles switch themes by themselves. dark: and not-dark: are for the rest, such as a shadow or an image.
+ * Put them before a pseudo-element, as in dark:before:hidden. before:dark:hidden does nothing.
+ */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *):not(:where([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *)) {
     @slot;
   }
   @media not (prefers-color-scheme: light) {
+    &:not(:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+@custom-variant not-dark {
+  &:where([data-theme="light"], [data-theme="light"] *):not(:where([data-theme="dark"], [data-theme="dark"] *):not(:where([data-theme="dark"] [data-theme="light"], [data-theme="dark"] [data-theme="light"] *))) {
+    @slot;
+  }
+  @media (prefers-color-scheme: light) {
     &:not(:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="light"], [data-theme="light"] *)) {
       @slot;
     }

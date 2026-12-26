@@ -35,7 +35,7 @@ checkTheme(dark, 'dark').every((result) => result.pass); // true
 
 ### Tailwind CSS
 
-For Tailwind CSS 4. Install the package as above, then import the theme after Tailwind. It brings `kings.css` with it, so don't import that too.
+Needs Tailwind CSS 4 and the Kings release that added this theme (next release). Install the package as above, then import the theme after Tailwind. It brings `kings.css` with it, so don't import that too.
 
 ```css
 @import 'tailwindcss';
@@ -57,7 +57,9 @@ Every role is a colour utility, and none says its prefix twice:
 <button class="bg-primary text-on-primary hover:bg-primary-hover">Save</button>
 ```
 
-- **Themes**: the roles switch between dark and light by themselves, with the OS or `data-theme`, so colours don't need `dark:`. For anything else, `dark:` follows the same rules as the CSS. One limit: in a dark part inside a light part inside a dark one, the roles are dark but `dark:` is off.
+- **Themes**: the roles switch between dark and light by themselves, with the OS or `data-theme`, so colours don't need `dark:`. For anything else, `dark:` and `not-dark:` follow the same rules as the CSS, with two limits:
+    - Put them before a pseudo-element: `dark:before:hidden` works, and `before:dark:hidden` does nothing.
+    - In a dark part inside a light part inside a dark one, the roles are dark but `dark:` is off and `not-dark:` is on.
 - **Tailwind's colours**: the theme removes them, so `bg-red-500` and `text-white` do nothing and every colour comes from Kings. To keep them, as when you add Kings to an existing project, swap the two imports.
 - **Palette steps**: these aren't utilities, because a step such as `cobalt.500` doesn't change with the theme. `bg-(--kings-cobalt-500)` reaches one if you need it.
 

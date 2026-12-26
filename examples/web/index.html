@@ -76,7 +76,7 @@
                 align-items: center;
             }
 
-            /* The river takes the primary fill, and the place you pick takes the accent. */
+            /* The river takes the primary fill, and the place you pick takes the accent in an on-primary ring. */
             fieldset {
                 margin: 36px 0 28px;
                 padding: 0;
@@ -141,6 +141,7 @@
                 top: 140px;
             }
             .place :checked ~ .dot {
+                border: 3px solid var(--kings-on-primary);
                 background: var(--kings-accent);
                 scale: 1.4;
             }
@@ -276,6 +277,7 @@
                 margin: 12px 0 0;
                 padding: 12px 16px;
                 border-radius: 6px;
+                overflow-wrap: anywhere;
             }
             .notice span {
                 color: var(--kings-text);
@@ -411,8 +413,8 @@
                     <div id="status" role="status"></div>
                     <p class="roles">
                         The river and the button are <code>primary</code> with <code>on-primary</code> on top. The place
-                        you pick is <code>accent</code>. Fields are <code>surface</code> with a
-                        <code>border-strong</code> edge.
+                        you pick is <code>accent</code>, ringed in <code>on-primary</code>. Fields are
+                        <code>surface</code> with a <code>border-strong</code> edge.
                     </p>
                 </form>
 
@@ -427,7 +429,7 @@
                             <li><span class="what">2 at Weir, passing a fish</span><span class="when">Monday</span></li>
                             <li><span class="what">1 at Alder bend, calling</span><span class="when">Sunday</span></li>
                         </ul>
-                        <p id="empty" hidden>No sightings yet. Pick a place on the river and save one.</p>
+                        <p id="empty" tabindex="-1" hidden>No sightings yet. Pick a place on the river and save one.</p>
                         <button class="danger" id="clear" type="button">Clear list</button>
                         <p class="roles">
                             The list is <code>surface</code> with <code>border</code> hairlines. Save a sighting to see
@@ -484,10 +486,14 @@
             const root = document.documentElement;
 
             // With no data-theme, kings.css follows the OS. Setting it forces a theme.
-            find('theme').addEventListener('change', ({ target }) => {
-                if (target.value) root.dataset.theme = target.value;
+            const applyTheme = () => {
+                const { value } = find('theme');
+                if (value) root.dataset.theme = value;
                 else delete root.dataset.theme;
-            });
+            };
+            find('theme').addEventListener('change', applyTheme);
+            // On Back or a restored tab the browser refills the select without a change event, before pageshow.
+            window.addEventListener('pageshow', applyTheme);
 
             const showEmpty = () => {
                 const empty = find('log').children.length === 0;
@@ -540,6 +546,8 @@
                 find('log').replaceChildren();
                 find('status').replaceChildren();
                 showEmpty();
+                // The Clear list button had the focus and is now disabled, so move the focus to the message.
+                find('empty').focus();
             });
         </script>
     </body>

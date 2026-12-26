@@ -8,6 +8,7 @@ import { STARSHIP_BACKGROUND, STARSHIP_ROLES } from '../plugins/starship.ts';
 import {
     TEXT_MINIMUM,
     THEMES,
+    UI_MINIMUM,
     contrast,
     cssVariable,
     isPaletteStep,
@@ -81,6 +82,22 @@ describe('web example', () => {
         const used = [...style.matchAll(/var\((--[\w-]+)/g)].map(([, variable = '']) => variable);
         expect(used.length).toBeGreaterThan(0);
         expect(used.filter((variable) => !known.has(variable))).toEqual([]);
+    });
+
+    it.each(THEMES)('keeps the picked place visible on the river in %s', (name) => {
+        const theme = resolveTheme(name);
+        const tokens = Object.keys(theme) as TokenName[];
+        /** The hex of the one role that a selector's property paints with. */
+        const painted = (selector: string, property: string) => {
+            const block = style.split(`${selector} {`)[1]?.split('}')[0] ?? '';
+            const variable = new RegExp(`\\b${property}: [^;]*var\\((--[\\w-]+)\\)`).exec(block)?.[1];
+            const token = tokens.find((id) => cssVariable(id) === variable);
+            if (!token) throw new Error(`No role for ${property} in ${selector}`);
+            return theme[token].hex;
+        };
+        const ring = painted('.place :checked ~ .dot', 'border');
+        expect(contrast(ring, painted('.river svg', 'stroke'))).toBeGreaterThanOrEqual(UI_MINIMUM);
+        expect(contrast(painted('.place :checked ~ .dot', 'background'), ring)).toBeGreaterThanOrEqual(UI_MINIMUM);
     });
 
     it('writes no colour of its own', () => {

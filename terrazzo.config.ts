@@ -6,6 +6,7 @@ import ghostty from './plugins/ghostty.ts';
 import neovim from './plugins/neovim.ts';
 import starship from './plugins/starship.ts';
 import stylus from './plugins/stylus.ts';
+import tailwind from './plugins/tailwind.ts';
 import { oklch, toHex } from './src/color.ts';
 import { ALPHA_EXTENSION, PALETTE_FAMILIES, cssVariable } from './src/source.ts';
 
@@ -90,5 +91,7 @@ export default defineConfig({
         stylus(),
         // Starship prompt configs, dist/starship/kings-dark.toml and kings-light.toml: Kings roles as hex.
         starship(),
+        // Tailwind CSS theme, dist/tailwind/kings.css: a colour utility for every role, on the variables in kings.css.
+        tailwind(),
     ],
 });

@@ -1,6 +1,6 @@
 # Kings DS
 
-One set of design tokens for the terminal (Ghostty), the editor (Neovim), the web (CSS) and GitHub in your browser (Stylus). The palette comes from a kingfisher: cobalt leads, orange accents, and the neutrals run from the wing's brown-violet to the throat's cream.
+One set of design tokens for the terminal (Ghostty), the editor (Neovim), the web (CSS and Tailwind) and GitHub in your browser (Stylus). The palette comes from a kingfisher: cobalt leads, orange accents, and the neutrals run from the wing's brown-violet to the throat's cream.
 
 ## Use it
 
@@ -32,6 +32,25 @@ const dark = resolveTheme('dark');
 dark['terminal.cursor'].hex; // "#f58e02"
 checkTheme(dark, 'dark').every((result) => result.pass); // true
 ```
+
+### Tailwind CSS
+
+For Tailwind CSS 4. Install the package as above, then import the theme after Tailwind. It brings `kings.css` with it, so don't import that too.
+
+```css
+@import 'tailwindcss';
+@import 'kings-ds/tailwind.css';
+```
+
+Every role is a Tailwind colour under its own name, so a utility is Tailwind's prefix and the role: `bg-surface`, `text-text-muted`, `border-border-strong`, `text-syntax-keyword`, `bg-primary/50`.
+
+```html
+<button class="bg-primary text-on-primary hover:bg-primary-hover">Save</button>
+```
+
+- **Themes**: the roles switch between dark and light by themselves, with the OS or `data-theme`, so colours don't need `dark:`. For anything else, `dark:` follows the same rules as the CSS. One limit: in a dark part inside a light part inside a dark one, the roles are dark but `dark:` is off.
+- **Tailwind's colours**: the theme removes them, so `bg-red-500` and `text-white` do nothing and every colour comes from Kings. To keep them, as when you add Kings to an existing project, swap the two imports.
+- **Palette steps**: these aren't utilities, because a step such as `cobalt.500` doesn't change with the theme. `bg-(--kings-cobalt-500)` reaches one if you need it.
 
 ### Ghostty
 
@@ -136,6 +155,7 @@ The [`examples`](examples) folder has files to copy from:
 
 - `starship.toml` and `starship-light.toml`: a Starship prompt with its own layout, dark and light.
 - `web/index.html`: a small page that shows which roles go together, such as `on-primary` on `primary`, each status on its tint, the focus ring and the syntax roles, with a theme switch. Open it from a clone; it needs no build.
+- `tailwind/`: a Tailwind page with the same markup in a light and a dark window at once, and picked, taken, hover and focus states. In a clone, run `pnpm install`, then `pnpm example:tailwind`.
 - `library.ts`: makes a theme for a tool Kings doesn't ship, the kitty terminal, and checks its contrast. In a clone, run `pnpm install`, then `node examples/library.ts dark`.
 
 ## Layout
@@ -145,11 +165,12 @@ The [`examples`](examples) folder has files to copy from:
 | `tokens/palette.json`                   | Hue ramps in OKLCH. The only file with literal colours.                                                       |
 | `tokens/themes/dark.json`, `light.json` | Semantic roles, ANSI 0-15, terminal chrome and syntax roles. Every value aliases the palette or another role. |
 | `tokens/kings.resolver.json`            | [DTCG resolver](https://www.designtokens.org/tr/2025.10/resolver/): the palette set plus a `theme` modifier.  |
-| `terrazzo.config.ts`                    | [Terrazzo](https://terrazzo.app) build: CSS variables, typed token data, the Ghostty themes and Neovim.       |
+| `terrazzo.config.ts`                    | [Terrazzo](https://terrazzo.app) build: CSS variables, typed token data and the plugins below.                |
 | `plugins/ghostty.ts`                    | Terrazzo plugin that writes the Ghostty themes and stops the build if a terminal colour misses its contrast.  |
 | `plugins/neovim.ts`                     | Terrazzo plugin that writes the Neovim colorscheme: every highlight group as theme roles, contrast-checked.   |
 | `plugins/stylus.ts`                     | Terrazzo plugin that writes the Stylus style for GitHub: theme roles on Primer variables, contrast-checked.   |
 | `plugins/starship.ts`                   | Terrazzo plugin that writes the Starship configs, dark and light: theme roles as hex, contrast-checked.       |
+| `plugins/tailwind.ts`                   | Terrazzo plugin that writes the Tailwind theme: every theme role as a colour, on the CSS variables.           |
 | `colors/`, `lua/kings/`                 | The Neovim colorscheme, generated. Committed at the root, where lazy.nvim and Neovim look for it.             |
 | `src/`                                  | The library: resolved themes and the contrast rules. Colour maths is [culori](https://culorijs.org).          |
 | `examples/`                             | Files to copy, written by hand. `test/examples.test.ts` checks their colours against the tokens.              |
@@ -195,3 +216,4 @@ The release pull request comes from the workflow token, so CI's own checks don't
 5. v0.1.0 (done)
 6. Stylus UserCSS for GitHub (v0.2.0)
 7. Starship configs (v0.3.0)
+8. Tailwind CSS theme (next release)
